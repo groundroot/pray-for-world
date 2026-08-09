@@ -17,7 +17,11 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              // secure: HTTPS 배포에서 쿠키를 TLS 전송으로만 제한 (SECURITY.md §5)
+              cookieStore.set(name, value, {
+                ...options,
+                secure: process.env.NODE_ENV === "production",
+              })
             );
           } catch {
             // Server Component에서 쿠키 설정 시 호출됨 (미들웨어/proxy에서 처리)

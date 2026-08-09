@@ -23,7 +23,11 @@ export async function proxy(request: NextRequest) {
           );
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            // secure: HTTPS 배포에서 쿠키를 TLS 전송으로만 제한 (SECURITY.md §5)
+            response.cookies.set(name, value, {
+              ...options,
+              secure: process.env.NODE_ENV === "production",
+            })
           );
         },
       },
