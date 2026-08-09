@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Pray for World 브랜드 팔레트 (계획서 §43) */
+  --background: #F6F2EA;        /* Warm White */
+  --foreground: #06121E;        /* Deep Navy */
+  --card: #FFFFFF;
+  --card-foreground: #06121E;
+  --popover: #FFFFFF;
+  --popover-foreground: #06121E;
+  --primary: #06121E;           /* Deep Navy */
+  --primary-foreground: #F6F2EA;
+  --secondary: #E8E2D6;
+  --secondary-foreground: #06121E;
+  --muted: #EAE5DA;
+  --muted-foreground: #5A6470;
+  --accent: #E8B65A;            /* Prayer Gold */
+  --accent-foreground: #06121E;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #DCD5C8;
+  --input: #DCD5C8;
+  --ring: #E8B65A;
+  --chart-1: #E8B65A;
+  --chart-2: #06121E;
+  --chart-3: #8A7D66;
+  --chart-4: #5A6470;
+  --chart-5: #C9A227;
+  --radius: 0.625rem;
+  --sidebar: #F6F2EA;
+  --sidebar-foreground: #06121E;
+  --sidebar-primary: #06121E;
+  --sidebar-primary-foreground: #F6F2EA;
+  --sidebar-accent: #EAE5DA;
+  --sidebar-accent-foreground: #06121E;
+  --sidebar-border: #DCD5C8;
+  --sidebar-ring: #E8B65A;
+}
+
+.dark {
+  --background: #06121E;        /* Deep Navy */
+  --foreground: #F6F2EA;        /* Warm White */
+  --card: #0B1B2A;
+  --card-foreground: #F6F2EA;
+  --popover: #0B1B2A;
+  --popover-foreground: #F6F2EA;
+  --primary: #E8B65A;           /* Prayer Gold */
+  --primary-foreground: #06121E;
+  --secondary: #132A3D;
+  --secondary-foreground: #F6F2EA;
+  --muted: #132A3D;
+  --muted-foreground: #A7B0B8;
+  --accent: #E8B65A;
+  --accent-foreground: #06121E;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: #E8B65A;
+  --chart-1: #E8B65A;
+  --chart-2: #F6F2EA;
+  --chart-3: #8A7D66;
+  --chart-4: #5A6470;
+  --chart-5: #C9A227;
+  --sidebar: #0B1B2A;
+  --sidebar-foreground: #F6F2EA;
+  --sidebar-primary: #E8B65A;
+  --sidebar-primary-foreground: #06121E;
+  --sidebar-accent: #132A3D;
+  --sidebar-accent-foreground: #F6F2EA;
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: #E8B65A;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

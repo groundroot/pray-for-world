@@ -1,0 +1,84 @@
+{
+  "brand": {
+    "name": "Pray for World",
+    "tagline": "Every Nation. Every Language. Every Day."
+  },
+  "nav": {
+    "world": "World",
+    "pray": "Pray",
+    "dashboard": "My Prayer",
+    "login": "Log in",
+    "logout": "Log out"
+  },
+  "home": {
+    "hero": "Pray for\nthe World",
+    "subtitle": "A global prayer network for the nations",
+    "startPraying": "Start Praying",
+    "prayedToday": "N people prayed today"
+  },
+  "login": {
+    "title": "Welcome to Pray for World",
+    "subtitle": "Pray together for every nation",
+    "withGoogle": "Continue with Google",
+    "withApple": "Continue with Apple",
+    "withEmail": "Continue with Email",
+    "emailPlaceholder": "Email address",
+    "sendMagicLink": "Send magic link",
+    "magicLinkSent": "Check your email for the login link.",
+    "error": "Login failed. Please try again."
+  },
+  "world": {
+    "title": "World",
+    "subtitle": "Choose a country to pray for",
+    "search": "Search countries",
+    "searchPlaceholder": "Type a country name",
+    "region": "Region",
+    "population": "Population",
+    "capital": "Capital",
+    "all": "All"
+  },
+  "country": {
+    "religion": "Religion",
+    "mission": "Mission",
+    "persecution": "Persecution",
+    "prayerTopics": "Prayer Topics",
+    "prayNow": "Pray Now",
+    "source": "Source",
+    "updated": "Updated",
+    "noData": "No information yet"
+  },
+  "prayer": {
+    "prayFor": "Praying for",
+    "silent": "Silent Prayer",
+    "read": "Read Prayer",
+    "start": "Start Prayer",
+    "finish": "Finish Prayer",
+    "finishAndSave": "Finish and Save",
+    "saving": "Saving...",
+    "saved": "Prayer recorded",
+    "saveFailed": "Failed to save. Please try again.",
+    "retry": "Retry",
+    "continue": "Go to Dashboard",
+    "elapsed": "Prayer time"
+  },
+  "dashboard": {
+    "title": "My Prayer",
+    "prayerDays": "Prayer Days",
+    "countries": "Countries",
+    "prayerTime": "Prayer Time",
+    "sessions": "Sessions",
+    "recent": "Recent Prayers",
+    "noSessions": "No prayer records yet. Start your first prayer.",
+    "hours": "h",
+    "minutes": "m",
+    "seconds": "s"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "back": "Back",
+    "notFound": "Page not found"
+  }
+}

@@ -1,0 +1,69 @@
+// proxy.ts — Next.js 16 middleware(proxy) — 로케일 감지 리다이렉트 + 인증 세션 갱신
+// 참고: node_modules/next/dist/docs/01-app/02-guides/internationalization.md
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { LOCALES, DEFAULT_LOCALE } from "@/lib/i18n/config";
+
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  // ── 1) Supabase 세션 쿠키 갱신 (인증 상태 유지) ──
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (supabaseUrl && supabaseAnonKey) {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    });
+    await supabase.auth.getUser();
+  }
+
+  // ── 2) 로케일 감지 리다이렉트 (/ → /ko 또는 /en) ──
+  const { pathname } = request.nextUrl;
+
+  // 루트가 아닌 정적 자산/_next 경로는 건너뜀
+  if (
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/favicon") ||
+    pathname.startsWith("/manifest") ||
+    pathname.startsWith("/icons") ||
+    pathname.startsWith("/images")
+  ) {
+    return response;
+  }
+
+  const pathnameHasLocale = LOCALES.some(
+    (locale) =>
+      pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
+  );
+  if (pathnameHasLocale) return response;
+
+  // 브라우저 언어 감지 → 지원 로케일 매칭, 없으면 기본값
+  const acceptLanguage = request.headers.get("accept-language") ?? "";
+  const detected = acceptLanguage
+    .split(",")
+    .map((l) => l.split(";")[0].trim().toLowerCase().slice(0, 2))
+    .find((l) => (LOCALES as readonly string[]).includes(l));
+
+  const locale = detected ?? DEFAULT_LOCALE;
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${pathname}`;
+  return NextResponse.redirect(url);
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest).*)"],
+};
