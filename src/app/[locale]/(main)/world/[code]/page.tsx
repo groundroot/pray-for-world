@@ -5,8 +5,18 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCountryByCode } from "@/lib/data-access/countries/repository";
 import { getPrayerTopicsByCountry } from "@/lib/data-access/prayer-topics/repository";
+import {
+  getCountryReligions,
+  getMissionIndicator,
+  getPersecutionIndicator,
+} from "@/lib/data-access/indicators/repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/button";
+import {
+  ReligionSection,
+  MissionSection,
+  PersecutionSection,
+} from "@/features/world/country-indicators";
 import type { Locale } from "@/lib/i18n";
 
 export const dynamic = "force-static";
@@ -44,6 +54,12 @@ export default async function CountryDetailPage({
     locale as Locale
   );
 
+  const [religions, mission, persecution] = await Promise.all([
+    getCountryReligions(supabase, country.id),
+    getMissionIndicator(supabase, country.id),
+    getPersecutionIndicator(supabase, country.id),
+  ]);
+
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-24">
       {/* 국가 헤더 */}
@@ -69,6 +85,15 @@ export default async function CountryDetailPage({
           </Button>
         </Link>
       </header>
+
+      {/* 종교·선교·박해 지표 */}
+      <ReligionSection religions={religions} locale={locale} dict={dict.country} />
+      <MissionSection indicator={mission} dict={dict.country} />
+      <PersecutionSection
+        indicator={persecution}
+        locale={locale}
+        dict={dict.country}
+      />
 
       {/* 기도제목 */}
       <section className="mt-8">
