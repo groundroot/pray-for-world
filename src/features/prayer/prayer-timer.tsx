@@ -1,4 +1,5 @@
 // 기도 타이머 — 클라이언트 상태, 오프라인 동작 (MVP 오프라인 범위)
+// Silent Prayer / Read Prayer 모드 토글 지원
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useActionState } from "react";
@@ -7,6 +8,13 @@ import { Button } from "@/components/ui/button";
 import { savePrayerSession } from "@/features/prayer/actions";
 import { DURATION_MAX } from "@/features/prayer/schemas";
 import type { PrayerMode } from "@/types/database";
+import { isPrayerMode } from "@/types/database";
+
+type PrayerTopic = {
+  id: string;
+  title: string;
+  body: string | null;
+};
 
 type Dict = {
   prayFor: string;
@@ -35,7 +43,8 @@ export function PrayerTimer({
   countryCode,
   countryName,
   countryId,
-  mode,
+  mode: initialMode,
+  topics,
   dict,
 }: {
   locale: string;
@@ -43,15 +52,27 @@ export function PrayerTimer({
   countryName: string;
   countryId: string;
   mode: PrayerMode;
+  topics: PrayerTopic[];
   dict: Dict;
 }) {
   const router = useRouter();
+  const [mode, setMode] = useState<PrayerMode>(initialMode);
   const [elapsed, setElapsed] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [startedAt, setStartedAt] = useState<Date | null>(null);
   const [finished, setFinished] = useState(false);
   const [clientId, setClientId] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // 모드 전환 (기도 시작 전에만)
+  const switchMode = (next: PrayerMode) => {
+    if (!isRunning && !finished && isPrayerMode(next)) {
+      setMode(next);
+      router.replace(`/${locale}/pray/${countryCode.toLowerCase()}?mode=${next}`, {
+        scroll: false,
+      });
+    }
+  };
 
   // 기도 시작 시각 기록 + 타이머 시작
   const startPrayer = useCallback(() => {
@@ -96,9 +117,46 @@ export function PrayerTimer({
       <h1 className="mt-4 text-3xl font-semibold">
         {dict.prayFor} {countryName}
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {mode === "silent" ? dict.silent : dict.read}
-      </p>
+
+      {/* 모드 토글 (시작 전에만) */}
+      {!isRunning && !finished && (
+        <div className="mt-4 flex gap-2">
+          <Button
+            size="sm"
+            variant={mode === "silent" ? "default" : "outline"}
+            onClick={() => switchMode("silent")}
+          >
+            {dict.silent}
+          </Button>
+          <Button
+            size="sm"
+            variant={mode === "read" ? "default" : "outline"}
+            onClick={() => switchMode("read")}
+          >
+            {dict.read}
+          </Button>
+        </div>
+      )}
+
+      {/* Read 모드 — 기도제목 표시 */}
+      {mode === "read" && topics.length > 0 && (
+        <div className="mt-6 max-h-64 w-full max-w-md overflow-y-auto rounded-lg border bg-card p-4 text-left">
+          <ul className="flex flex-col gap-3">
+            {topics.map((topic, i) => (
+              <li key={topic.id}>
+                <p className="text-sm font-medium">
+                  {String(i + 1).padStart(2, "0")} {topic.title}
+                </p>
+                {topic.body && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {topic.body}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* 타이머 */}
       <div className="my-10 font-mono text-6xl font-semibold tabular-nums">

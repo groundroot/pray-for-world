@@ -1,4 +1,4 @@
-// /[locale]/world — Country List (Server Component, SSG)
+// /[locale]/world — Country List (Server Component, SSG + ISR)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +7,8 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n";
 
 export const dynamic = "force-static";
+// 국가 정보 반영 주기 (분기 갱신) — 하루 단위 재검증
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,

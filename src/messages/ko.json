@@ -14,7 +14,26 @@
     "hero": "세계를 위해\n기도하세요",
     "subtitle": "하나님의 세계를 위한 기도 네트워크",
     "startPraying": "기도 시작",
-    "prayedToday": "오늘 N명이 기도했습니다"
+    "prayedToday": "오늘 N명이 기도했습니다",
+    "globeTitle": "나라들을 위해 기도하세요",
+    "globeSubtitle": "빛나는 국가에는 기도제목이 있어요",
+    "globeHint": "드래그로 회전 · 국가를 클릭해보세요",
+    "prayingNow": "지금 {count}명이 기도하고 있어요",
+    "wireLatest": "실시간 기도 소식",
+    "wireEmpty": "아직 기도가 없습니다 — 첫 기도의 주인공이 되어보세요",
+    "search": "나라 검색",
+    "totalSessions": "총 기도",
+    "totalMinutes": "기도 시간(분)",
+    "countriesPrayed": "기도한 국가",
+    "thisWeek": "이번 주",
+    "todaySessions": "오늘",
+    "weekSessions": "이번 주",
+    "byCountry": "국가별 기도",
+    "trend": "기도 트렌드",
+    "silent": "묵상",
+    "read": "기도문",
+    "liveLabel": "지금 기도 중",
+    "liveSub": "최근 1시간 기도한 사람들"
   },
   "login": {
     "title": "Pray for World에 오신 것을 환영합니다",
@@ -45,7 +64,22 @@
     "prayNow": "지금 기도하기",
     "source": "출처",
     "updated": "업데이트",
-    "noData": "아직 정보가 없습니다"
+    "noData": "아직 정보가 없습니다",
+    "map": "지도",
+    "basicFacts": "국가 정보",
+    "area": "면적",
+    "timezone": "시간대",
+    "currency": "통화",
+    "callingCode": "국가번호",
+    "internetTld": "인터넷 도메인",
+    "driveSide": "주행 방향",
+    "driveLeft": "좌측 통행",
+    "driveRight": "우측 통행",
+    "overview": "국가 개요",
+    "government": "정치",
+    "culture": "문화",
+    "society": "사회",
+    "economy": "경제"
   },
   "prayer": {
     "prayFor": "를 위해 기도합니다",
@@ -80,5 +114,13 @@
     "confirm": "확인",
     "back": "뒤로",
     "notFound": "페이지를 찾을 수 없습니다"
+  },
+  "admin": {
+    "contentTitle": "콘텐츠 검토",
+    "contentSubtitle": "수집된 국가 정보를 검토하고 게시합니다.",
+    "countryDetails": "국가 상세 정보",
+    "countryMaps": "국가 지도",
+    "nothingToReview": "검토할 항목이 없습니다",
+    "publish": "게시"
   }
 }

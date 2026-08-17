@@ -1,4 +1,4 @@
-// /[locale]/world/[code] — Country Detail (SSG)
+// /[locale]/world/[code] — Country Detail (SSG + ISR)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,16 +10,38 @@ import {
   getMissionIndicator,
   getPersecutionIndicator,
 } from "@/lib/data-access/indicators/repository";
+import {
+  getCountryDetails,
+  getCountryGeo,
+} from "@/lib/data-access/country-details/repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { Button } from "@/components/ui/button";
 import {
   ReligionSection,
   MissionSection,
   PersecutionSection,
 } from "@/features/world/country-indicators";
-import type { Locale } from "@/lib/i18n";
+import { CountryMap } from "@/features/world/country-map";
 
 export const dynamic = "force-static";
+// 콘텐츠 게시/수집 반영 주기 (분기 갱신) — 하루 단위 재검증
+export const revalidate = 86400;
+
+/** 국가 코드 전체 목록을 SSG로 프리렌더링 */
+export async function generateStaticParams() {
+  // build time에는 쿠키 없음 → build 조회용 클라이언트 사용 (RLS-safe)
+  const { createBuildClient } = await import("@/lib/supabase/admin");
+  const client = createBuildClient();
+  const { data } = await client
+    .from("countries")
+    .select("code")
+    .eq("status", "published");
+  const codes = (data ?? []) as unknown as Array<{ code: string }>;
+  return LOCALES.flatMap((locale) =>
+    codes.map((c) => ({ locale, code: c.code.toLowerCase() }))
+  );
+}
 
 export async function generateMetadata({
   params,
@@ -48,16 +70,13 @@ export default async function CountryDetailPage({
 
   if (!country) notFound();
 
-  const topics = await getPrayerTopicsByCountry(
-    supabase,
-    code.toUpperCase(),
-    locale as Locale
-  );
-
-  const [religions, mission, persecution] = await Promise.all([
+  const [topics, religions, mission, persecution, details, geo] = await Promise.all([
+    getPrayerTopicsByCountry(supabase, code.toUpperCase(), locale as Locale),
     getCountryReligions(supabase, country.id),
     getMissionIndicator(supabase, country.id),
     getPersecutionIndicator(supabase, country.id),
+    getCountryDetails(supabase, country.id, locale as Locale),
+    getCountryGeo(supabase, country.id),
   ]);
 
   return (
@@ -85,6 +104,72 @@ export default async function CountryDetailPage({
           </Button>
         </Link>
       </header>
+
+      {/* 지도 */}
+      {geo && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-xl font-semibold">{dict.country.map}</h2>
+          <div className="overflow-hidden rounded-lg border bg-card p-2">
+            <CountryMap geojson={geo} className="h-auto w-full" />
+          </div>
+        </section>
+      )}
+
+      {/* 기본 팩트 */}
+      <section className="mb-8">
+        <h2 className="mb-3 text-xl font-semibold">{dict.country.basicFacts}</h2>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border bg-card p-4 text-sm sm:grid-cols-3">
+          <FactItem label={dict.world.capital} value={country.capital} />
+          <FactItem
+            label={dict.world.population}
+            value={country.population ? country.population.toLocaleString() : null}
+          />
+          <FactItem
+            label={dict.country.area}
+            value={
+              country.areaKm2
+                ? `${country.areaKm2.toLocaleString(undefined, { maximumFractionDigits: 0 })} km²`
+                : null
+            }
+          />
+          <FactItem label={dict.country.timezone} value={country.timezone} />
+          <FactItem label={dict.country.currency} value={country.currencyCode} />
+          <FactItem label={dict.country.callingCode} value={country.callingCode} />
+          <FactItem label={dict.country.internetTld} value={country.internetTld} />
+          <FactItem
+            label={dict.country.driveSide}
+            value={
+              country.driveSide
+                ? country.driveSide === "left"
+                  ? dict.country.driveLeft
+                  : dict.country.driveRight
+                : null
+            }
+          />
+        </dl>
+      </section>
+
+      {/* 정치·문화·사회·경제 상세 */}
+      {details && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-xl font-semibold">{dict.country.overview}</h2>
+          <div className="flex flex-col gap-4">
+            <DetailNote
+              title={dict.country.government}
+              body={details.politicalNote ?? details.governmentType}
+            />
+            <DetailNote title={dict.country.culture} body={details.culturalNote} />
+            <DetailNote title={dict.country.society} body={details.socialNote} />
+            <DetailNote title={dict.country.economy} body={details.economicNote} />
+            {details.sourceName && (
+              <p className="text-xs text-muted-foreground">
+                {dict.country.source}: {details.sourceName}
+                {details.referenceYear ? ` · ${details.referenceYear}` : ""}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 종교·선교·박해 지표 */}
       <ReligionSection religions={religions} locale={locale} dict={dict.country} />
@@ -119,5 +204,25 @@ export default async function CountryDetailPage({
         )}
       </section>
     </main>
+  );
+}
+
+function FactItem({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-medium">{value}</dd>
+    </div>
+  );
+}
+
+function DetailNote({ title, body }: { title: string; body: string | null }) {
+  if (!body) return null;
+  return (
+    <div className="rounded-lg border bg-card p-4">
+      <h3 className="mb-1 text-sm font-semibold">{title}</h3>
+      <p className="text-sm text-muted-foreground">{body}</p>
+    </div>
   );
 }

@@ -14,7 +14,26 @@
     "hero": "Pray for\nthe World",
     "subtitle": "A global prayer network for the nations",
     "startPraying": "Start Praying",
-    "prayedToday": "N people prayed today"
+    "prayedToday": "N people prayed today",
+    "globeTitle": "Pray for the nations",
+    "globeSubtitle": "Countries with prayer topics are highlighted",
+    "globeHint": "Drag to rotate · Click a country",
+    "prayingNow": "{count} people are praying right now",
+    "wireLatest": "Live prayer feed",
+    "wireEmpty": "No prayers yet — be the first",
+    "search": "Search countries",
+    "totalSessions": "Total Prayers",
+    "totalMinutes": "Prayer Minutes",
+    "countriesPrayed": "Countries Prayed",
+    "thisWeek": "This week",
+    "todaySessions": "Today",
+    "weekSessions": "This week",
+    "byCountry": "Prayers by Country",
+    "trend": "Prayer Trend",
+    "silent": "Silent",
+    "read": "Read",
+    "liveLabel": "Praying Now",
+    "liveSub": "people praying in the last hour"
   },
   "login": {
     "title": "Welcome to Pray for World",
@@ -45,7 +64,22 @@
     "prayNow": "Pray Now",
     "source": "Source",
     "updated": "Updated",
-    "noData": "No information yet"
+    "noData": "No information yet",
+    "map": "Map",
+    "basicFacts": "Country Facts",
+    "area": "Area",
+    "timezone": "Time Zone",
+    "currency": "Currency",
+    "callingCode": "Calling Code",
+    "internetTld": "Internet TLD",
+    "driveSide": "Driving Side",
+    "driveLeft": "Left",
+    "driveRight": "Right",
+    "overview": "Overview",
+    "government": "Politics",
+    "culture": "Culture",
+    "society": "Society",
+    "economy": "Economy"
   },
   "prayer": {
     "prayFor": "Praying for",
@@ -80,5 +114,13 @@
     "confirm": "Confirm",
     "back": "Back",
     "notFound": "Page not found"
+  },
+  "admin": {
+    "contentTitle": "Content Review",
+    "contentSubtitle": "Review collected country information before publishing.",
+    "countryDetails": "Country Details",
+    "countryMaps": "Country Maps",
+    "nothingToReview": "Nothing to review",
+    "publish": "Publish"
   }
 }

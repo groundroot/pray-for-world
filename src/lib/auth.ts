@@ -21,3 +21,22 @@ export async function requireUser(locale: Locale) {
   if (!user) redirect(`/${locale}/login`);
   return user;
 }
+
+/**
+ * 에디터/관리자 권한 필수 (콘텐츠 게시용).
+ * SECURITY.md §5: role은 클라이언트 신뢰 금지, 서버에서 profiles 재조회.
+ */
+export async function requireEditor(locale: Locale) {
+  const user = await requireUser(locale);
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || (profile.role !== "editor" && profile.role !== "admin")) {
+    redirect(`/${locale}`);
+  }
+  return user;
+}

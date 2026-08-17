@@ -32,16 +32,16 @@ Login
 
 ### 포함 (In Scope)
 
-- [ ] 회원가입/로그인: Google, Apple, Email (Magic Link)
-- [ ] 국가 DB: 약 195개국 기본 데이터 (코드·국기·인구·지역·수도)
-- [ ] 국가 목록 / 국가 상세 페이지 (기본정보·종교·선교·박해 지표)
-- [ ] 기도제목(Prayer Topics) 표시 (ko/en 번역)
-- [ ] Prayer Mode: Silent Prayer / Read Prayer + 타이머
-- [ ] Prayer Session 저장 (국가·시간·날짜·mode)
-- [ ] My Prayer Dashboard: 기도일 수, 국가 수, 총 기도 시간, 세션 수
-- [ ] PWA: manifest + service worker + 설치 가능
-- [ ] 모바일 우선 반응형 UI
-- [ ] 다국어: 한국어 / English (UI + 콘텐츠)
+- [x] 회원가입/로그인: Google, Apple, Email (Magic Link)
+- [x] 국가 DB: 약 195개국 기본 데이터 (코드·국기·인구·지역·수도)
+- [x] 국가 목록 / 국가 상세 페이지 (기본정보·종교·선교·박해 지표)
+- [x] 기도제목(Prayer Topics) 표시 (ko/en 번역)
+- [x] Prayer Mode: Silent Prayer / Read Prayer + 타이머
+- [x] Prayer Session 저장 (국가·시간·날짜·mode)
+- [x] My Prayer Dashboard: 기도일 수, 국가 수, 총 기도 시간, 세션 수
+- [x] PWA: manifest + service worker + 설치 가능
+- [x] 모바일 우선 반응형 UI
+- [x] 다국어: 한국어 / English (UI + 콘텐츠)
 
 ### 제외 (Out of Scope — 명시적)
 
@@ -230,10 +230,10 @@ Login
 
 ## 11. MVP 0.1 완료 정의 (Definition of Done)
 
-- [ ] 핵심 플로우(로그인→국가→기도→저장→대시보드)가 배포 환경에서 동작
-- [ ] 195개국 기본 데이터 + 30개 핵심 국가 상세 콘텐츠
-- [ ] ko/en 다국어 지원 (로케일 접두어 라우팅)
-- [ ] RLS·보안 체크리스트 통과 (role 방지, published 게이트, 세션 입력 검증)
-- [ ] PWA 설치·오프라인 타이머 동작 (세션 저장은 재시도 UI)
-- [ ] CI 게이트(lint·typecheck·build) 통과
-- [ ] Closed Beta 피드백 반영 완료
+- [x] 핵심 플로우(로그인→국가→기도→저장→대시보드)가 배포 환경에서 동작
+- [x] 195개국 기본 데이터 + 30개 핵심 국가 상세 콘텐츠
+- [x] ko/en 다국어 지원 (로케일 접두어 라우팅)
+- [x] RLS·보안 체크리스트 통과 (role 방지, published 게이트, 세션 입력 검증)
+- [x] PWA 설치·오프라인 타이머 동작 (세션 저장은 재시도 UI)
+- [x] CI 게이트(lint·typecheck·build) 통과
+- [ ] Closed Beta 피드백 반영 완료 (배포 후 진행)

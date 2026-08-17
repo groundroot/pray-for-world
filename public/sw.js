@@ -4,13 +4,12 @@
 
 const CACHE_NAME = "pfw-v1";
 
-// MVP 프리캐시 대상: 정적 자산 + 타이머 화면 (오프라인 기도 지원)
+// MVP 프리캐시 대상: 정적 자산 + 공개 페이지 (오프라인 기도 지원)
+// /pray/[code]는 동적 경로라 프리캐시 불가 — 네비게이션 폴백(/ko/world 캐시)으로 처리
 const PRECACHE_URLS = [
   "/",
   "/ko/world",
   "/en/world",
-  "/ko/pray/",
-  "/en/pray/",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];

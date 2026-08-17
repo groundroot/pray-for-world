@@ -34,6 +34,16 @@ const LEVEL_LABELS: Record<string, { ko: string; en: string }> = {
   none: { ko: "없음", en: "None" },
 };
 
+// 박해 레벨 색상 배지 (worldmonitor CII 색상 스케일 참고 — 위험도 그라데이션)
+const LEVEL_BADGE: Record<string, { bg: string; text: string; dot: string }> = {
+  extreme: { bg: "bg-red-950/50", text: "text-red-300", dot: "bg-red-500" },
+  very_high: { bg: "bg-orange-950/50", text: "text-orange-300", dot: "bg-orange-500" },
+  high: { bg: "bg-amber-950/50", text: "text-amber-300", dot: "bg-amber-500" },
+  moderate: { bg: "bg-yellow-950/40", text: "text-yellow-200", dot: "bg-yellow-400" },
+  low: { bg: "bg-emerald-950/40", text: "text-emerald-300", dot: "bg-emerald-400" },
+  none: { bg: "bg-slate-800/50", text: "text-slate-300", dot: "bg-slate-400" },
+};
+
 export function ReligionSection({
   religions,
   locale,
@@ -133,7 +143,16 @@ export function PersecutionSection({
       <div className="rounded-lg border bg-card p-4">
         {indicator.wwl_level && (
           <div className="mb-3 flex items-center justify-between">
-            <span className="font-medium">{levelLabel(indicator.wwl_level)}</span>
+            <span className="flex items-center gap-2">
+              <span
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${LEVEL_BADGE[indicator.wwl_level]?.bg ?? "bg-slate-800/50"} ${LEVEL_BADGE[indicator.wwl_level]?.text ?? "text-slate-300"}`}
+              >
+                {levelLabel(indicator.wwl_level)}
+              </span>
+              <span
+                className={`h-2 w-2 rounded-full ${LEVEL_BADGE[indicator.wwl_level]?.dot ?? "bg-slate-400"}`}
+              />
+            </span>
             {indicator.wwl_rank != null && (
               <span className="text-sm text-muted-foreground">
                 WWL Rank #{indicator.wwl_rank}

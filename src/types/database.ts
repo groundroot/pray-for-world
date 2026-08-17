@@ -29,6 +29,12 @@ export interface Country {
   subregion: string | null;
   latitude: number | null;
   longitude: number | null;
+  area_km2: number | null;
+  timezone: string | null;
+  currency_code: string | null;
+  calling_code: string | null;
+  drive_side: "left" | "right" | null;
+  internet_tld: string | null;
   is_priority: boolean;
   status: CountryStatus;
   created_at: string;
@@ -86,6 +92,10 @@ export interface PrayerTopicWithTranslation extends PrayerTopic {
 
 export type PrayerMode = "silent" | "read";
 
+export function isPrayerMode(value: unknown): value is PrayerMode {
+  return value === "silent" || value === "read";
+}
+
 export interface PrayerSession {
   id: string;
   user_id: string;
@@ -123,6 +133,45 @@ export interface MissionStatus {
   reference_year: number | null;
   published_at: string | null;
   verified_at: string | null;
+}
+
+export interface CountryDetails {
+  id: string;
+  country_id: string;
+  government_type: string | null;
+  head_of_state: string | null;
+  independence: string | null;
+  gdp_nominal_usd: number | null;
+  gdp_per_capita_usd: number | null;
+  currency_name: string | null;
+  official_language: string | null;
+  literacy_rate: number | null;
+  life_expectancy: number | null;
+  hdi_rank: number | null;
+  human_rights_note: string | null;
+  source_id: string | null;
+  reference_year: number | null;
+  published_at: string | null;
+  verified_at: string | null;
+}
+
+export interface CountryDetailTranslation {
+  id: string;
+  detail_id: string;
+  locale: "ko" | "en";
+  political_note: string | null;
+  cultural_note: string | null;
+  social_note: string | null;
+  economic_note: string | null;
+}
+
+export interface CountryGeo {
+  id: string;
+  country_id: string;
+  geojson: Record<string, unknown>;
+  source_id: string | null;
+  reference_year: number | null;
+  published_at: string | null;
 }
 
 export interface DashboardStats {

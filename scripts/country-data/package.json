@@ -1,0 +1,15 @@
+{
+  "name": "country-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "tsx src/fetch-wikipedia.ts",
+    "generate:sql": "tsx src/generate-sql.ts",
+    "collect:all": "tsx src/fetch-wikipedia.ts && tsx src/generate-sql.ts"
+  },
+  "dependencies": {
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

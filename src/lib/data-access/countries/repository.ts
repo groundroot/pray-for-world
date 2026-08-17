@@ -18,7 +18,20 @@ export interface CountrySummary {
   subregion: string | null;
   is_priority: boolean;
   name: string;
+  /** 게시된 상세 정보(country_details.published_at) 보유 여부 — 지구본 하이라이트용 */
+  has_details: boolean;
 }
+
+export interface CountryFacts {
+  areaKm2: number | null;
+  timezone: string | null;
+  currencyCode: string | null;
+  callingCode: string | null;
+  driveSide: "left" | "right" | null;
+  internetTld: string | null;
+}
+
+export type CountryDetail = CountrySummary & { description: string | null } & CountryFacts;
 
 // Supabase 응답 타입 (select는 any 기반 — DB 타입 생성 전까지)
 type CountryRow = {
@@ -30,11 +43,18 @@ type CountryRow = {
   region: string | null;
   subregion: string | null;
   is_priority: boolean;
+  area_km2: number | null;
+  timezone: string | null;
+  currency_code: string | null;
+  calling_code: string | null;
+  drive_side: "left" | "right" | null;
+  internet_tld: string | null;
   country_translations: {
     name: string;
     locale: string;
     description?: string | null;
   }[];
+  country_details?: { country_id: string; published_at: string | null }[] | { country_id: string; published_at: string | null } | null;
 };
 
 function pickLocaleName(
@@ -60,7 +80,8 @@ export async function getCountries(
     .from("countries")
     .select(
       `id, code, emoji_flag, capital, population, region, subregion, is_priority,
-       country_translations!inner(name, locale)`
+       country_translations!inner(name, locale),
+       country_details(country_id, published_at)`
     )
     .eq("status", "published")
     .order("code", { ascending: true });
@@ -86,6 +107,9 @@ export async function getCountries(
     subregion: row.subregion,
     is_priority: row.is_priority,
     name: pickLocaleName(row.country_translations, locale),
+    has_details: Array.isArray(row.country_details)
+      ? row.country_details.some((d) => d.published_at != null)
+      : row.country_details?.published_at != null,
   }));
 }
 
@@ -96,11 +120,12 @@ export async function getCountryByCode(
   supabase: SupabaseClient,
   code: string,
   locale: Locale
-): Promise<(CountrySummary & { description: string | null }) | null> {
+): Promise<CountryDetail | null> {
   const { data, error } = await supabase
     .from("countries")
     .select(
       `id, code, emoji_flag, capital, population, region, subregion, is_priority,
+       area_km2, timezone, currency_code, calling_code, drive_side, internet_tld,
        country_translations(name, locale, description)`
     )
     .eq("code", code)
@@ -125,7 +150,16 @@ export async function getCountryByCode(
     region: row.region,
     subregion: row.subregion,
     is_priority: row.is_priority,
+    areaKm2: row.area_km2 ?? null,
+    timezone: row.timezone ?? null,
+    currencyCode: row.currency_code ?? null,
+    callingCode: row.calling_code ?? null,
+    driveSide: row.drive_side ?? null,
+    internetTld: row.internet_tld ?? null,
     name: nameRow?.name ?? row.code,
     description: nameRow?.description ?? null,
+    has_details: Array.isArray(row.country_details)
+      ? row.country_details.some((d) => d.published_at != null)
+      : row.country_details?.published_at != null,
   };
 }
