@@ -162,4 +162,111 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
   }
+
+  /* ── 플립 시계 (OV-04) ──────────────────────────────────────────
+     숫자 카드는 .panel 안에 얹는 반투명 판이다. 카드마다 backdrop-filter를
+     걸면 블러 표면이 6개가 되므로, 흐림은 바깥 .panel 하나만 담당한다.
+     --fc-h 하나만 바꾸면 시계 전체 크기가 따라온다. */
+  .fc-clock {
+    --fc-h: 58px;
+    --fc-w: 40px;
+    --fc-r: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fc-group {
+    display: flex;
+    gap: 3px;
+  }
+  .fc-sep {
+    font-size: calc(var(--fc-h) * 0.34);
+    line-height: 1;
+    font-weight: 600;
+    color: rgba(214, 234, 255, 0.5);
+    user-select: none;
+    margin-top: calc(var(--fc-h) * -0.04);
+  }
+  .fc-unit {
+    position: relative;
+    width: var(--fc-w);
+    height: var(--fc-h);
+    perspective: 460px;
+  }
+  .fc-face {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    /* 판은 거의 불투명해야 한다. 유리 질감은 바깥 .panel이 이미 만들고 있고,
+       판까지 비치면 접히는 동안 앞뒤 숫자가 겹쳐 보인다. */
+    background: rgba(16, 26, 38, 0.94);
+    color: rgba(226, 240, 255, 0.96);
+  }
+  .fc-face span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--fc-h);
+    line-height: var(--fc-h);
+    text-align: center;
+    font-size: calc(var(--fc-h) * 0.86);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .fc-face.fc-top {
+    top: 0;
+    border-radius: var(--fc-r) var(--fc-r) 0 0;
+    /* 위쪽 모서리에 빛이 걸린다 — .panel과 같은 문법 */
+    background: rgba(28, 42, 58, 0.94);
+    box-shadow: inset 0 1px 0 0 rgba(190, 220, 255, 0.18);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+  }
+  .fc-face.fc-top span {
+    top: 0;
+  }
+  .fc-face.fc-bottom {
+    bottom: 0;
+    border-radius: 0 0 var(--fc-r) var(--fc-r);
+    background: rgba(13, 21, 31, 0.94);
+  }
+  .fc-face.fc-bottom span {
+    bottom: 0;
+  }
+  .fc-fold-top,
+  .fc-fold-bottom {
+    z-index: 2;
+  }
+  .fc-fold-top {
+    transform-origin: bottom;
+    animation: fc-fold-top 260ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+  }
+  .fc-fold-bottom {
+    transform-origin: top;
+    transform: rotateX(90deg);
+    animation: fc-fold-bottom 260ms cubic-bezier(0.1, 0.5, 0.5, 1) 260ms forwards;
+  }
+  @keyframes fc-fold-top {
+    to {
+      transform: rotateX(-90deg);
+    }
+  }
+  @keyframes fc-fold-bottom {
+    to {
+      transform: rotateX(0deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fc-fold-top {
+      animation: none;
+      transform: rotateX(-90deg);
+    }
+    .fc-fold-bottom {
+      animation: none;
+      transform: rotateX(0deg);
+    }
+  }
 }

@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { Globe, HeartHandshake, LayoutDashboard, ShieldCheck } from "lucide-react";
 
 const NAV = [
-  { href: "/world", icon: Globe, label: "World" },
-  { href: "/pray/kr", icon: HeartHandshake, label: "Pray" },
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/admin/content", icon: ShieldCheck, label: "Admin" },
+  { href: "/world", icon: Globe, labelKo: "세계", labelEn: "World" },
+  { href: "/pray/kr", icon: HeartHandshake, labelKo: "기도", labelEn: "Pray" },
+  { href: "/dashboard", icon: LayoutDashboard, labelKo: "내 기도", labelEn: "Dashboard" },
+  { href: "/admin/content", icon: ShieldCheck, labelKo: "관리자", labelEn: "Admin" },
 ];
 
 export function DashboardSidebar({ locale }: { locale: string }) {
@@ -17,8 +17,9 @@ export function DashboardSidebar({ locale }: { locale: string }) {
 
   return (
     <aside className="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-white/10 bg-black/20 py-4 backdrop-blur-md md:flex">
-      {NAV.map(({ href, icon: Icon, label }) => {
+      {NAV.map(({ href, icon: Icon, labelKo, labelEn }) => {
         const active = href !== "/world" && pathname.includes(href.split("/")[1]);
+        const label = locale === "ko" ? labelKo : labelEn;
         return (
           <Link
             key={href}

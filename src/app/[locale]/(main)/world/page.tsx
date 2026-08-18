@@ -42,10 +42,10 @@ export default async function WorldPage({
           <li key={country.code}>
             <Link
               href={`/${locale}/world/${country.code.toLowerCase()}`}
-              className="flex items-center gap-3 rounded-lg border bg-card p-3 transition-colors hover:border-ring"
+              className="panel flex items-center gap-3 p-3 transition-colors hover:border-white/20"
             >
               <span className="text-2xl">{country.emoji_flag}</span>
-              <span className="font-medium">{country.name}</span>
+              <span className="font-medium text-white">{country.name}</span>
             </Link>
           </li>
         ))}

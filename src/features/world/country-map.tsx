@@ -107,9 +107,11 @@ export function CountryMap({
     <path
       key={i}
       d={polygon.map((ring) => ringToPath(ring, bounds, width, height, padding)).join(" ")}
-      fill="#E8B65A"
-      stroke="#06121E"
-      strokeWidth="0.8"
+      // 지구본에서 금색 하이라이트를 걷어낸 것과 같은 처리 —
+      // 통짜로 칠하면 데이터 지도처럼 보인다. 옅은 면 + 또렷한 윤곽선.
+      fill="rgba(122,180,230,0.16)"
+      stroke="rgba(150,200,240,0.85)"
+      strokeWidth="0.9"
       strokeLinejoin="round"
     />
   ));

@@ -6,10 +6,13 @@ import path from "node:path";
 import { createClient } from "@/lib/supabase/server";
 import { getCountries } from "@/lib/data-access/countries/repository";
 import { getGlobalPrayerStats } from "@/lib/data-access/prayer-events/stats";
-import { getPrayerWirePairs, type PrayerWirePair } from "@/lib/data-access/prayer-events/wire";
+import { type PrayerWirePair } from "@/lib/data-access/prayer-events/wire";
+import { getKoreaWirePairs } from "@/lib/data-access/prayer-events/korea-wires";
+import { getDisasters, type DisasterEvent } from "@/lib/data-access/disasters/gdacs";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/button";
-import { GlobeIsland } from "@/components/globe/globe-island";
+import { type City } from "@/components/globe/globe-island";
+import { GlobeDashboard } from "@/features/world/globe-dashboard";
 import { PrayerWire } from "@/components/globe/prayer-wire";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/header";
@@ -55,6 +58,19 @@ export default async function HomePage({
     features = [];
   }
 
+  // 주요 도시 (인구 100만 이상 + 각국 수도, 602개 · 37KB)
+  // scripts/build-cities.mjs 로 생성
+  let cities: City[] = [];
+  try {
+    const raw = await readFile(
+      path.join(process.cwd(), "public", "data", "cities.json"),
+      "utf-8"
+    );
+    cities = JSON.parse(raw) as City[];
+  } catch {
+    cities = [];
+  }
+
   // 전역 기도 통계 (익명 이벤트 기반 — SECURITY.md §7)
   let stats;
   try {
@@ -63,12 +79,23 @@ export default async function HomePage({
     stats = null;
   }
 
-  // 기독교 → 비기독교 기도 wire 쌍 (지구본 연결선)
+  // 기도 라인 — 국내 광역시에서 전 세계로.
+  // 이벤트 기반 wire(getPrayerWirePairs)는 실제로 기도가 일어난 곳만 그려서
+  // 데이터가 적을 때 지구본이 비어 보였다. 이 서비스의 전제("한국이 세계를 위해 기도한다")를
+  // 화면에 항상 세워 두려고 출발지를 국내 도시로 고정했다.
   let wirePairs: PrayerWirePair[] = [];
   try {
-    wirePairs = await getPrayerWirePairs(supabase);
+    wirePairs = await getKoreaWirePairs(supabase, cities);
   } catch {
     wirePairs = [];
+  }
+
+  // 진행 중 재난 (GDACS, 15분 캐시). 외부 호출이라 실패해도 페이지는 떠야 한다.
+  let disasters: DisasterEvent[] = [];
+  try {
+    disasters = await getDisasters();
+  } catch {
+    disasters = [];
   }
 
   const silentCount = stats?.byMode.find((m) => m.mode === "silent")?.count ?? 0;
@@ -92,59 +119,78 @@ export default async function HomePage({
             }}
           />
 
-          {/* 중앙 영역 — 지구본 + 좌우 패널 */}
-          <div className="relative flex flex-1">
-            {/* 중앙 지구본 (배경) */}
-            <GlobeIsland
-              countries={features as never}
-              activeCodes={activeCodes}
-              locale={locale}
-              title=""
-              subtitle=""
-              hint={dict.home.globeHint}
-              wirePairs={wirePairs}
-              className="absolute inset-0 h-full w-full"
-            />
-
-            {/* 좌측 통계 패널 (데스크톱) */}
-            {stats && (
-              <aside className="pointer-events-none absolute left-0 top-0 z-10 hidden h-full w-60 flex-col gap-3 overflow-y-auto p-3 lg:flex">
-                <StatCard
-                  label={dict.home.totalSessions}
-                  value={stats.totalSessions.toLocaleString()}
-                  delta="↑"
-                  sub={dict.home.weekSessions}
-                  spark={[2, 4, 3, 5, 6, 5, 8, 7, 9, 11, 10, 12]}
-                />
-                <StatCard
-                  label={dict.home.totalMinutes}
-                  value={`${stats.totalMinutes.toLocaleString()}m`}
-                  accent="#34d399"
-                  spark={[3, 5, 4, 6, 5, 7, 9, 8, 10, 12, 11, 14]}
-                />
-                <StatCard
-                  label={dict.home.countriesPrayed}
-                  value={stats.countriesPrayed.toLocaleString()}
-                  accent="#a78bfa"
-                />
-              </aside>
-            )}
-
-            {/* 우측 차트 패널 (데스크톱) */}
-            {stats && (
-              <aside className="pointer-events-none absolute right-0 top-0 z-10 hidden h-full w-72 flex-col gap-3 overflow-y-auto p-3 lg:flex">
-                <TrendChart
-                  data={[2, 3, 2, 4, 5, 4, 6, 7, 6, 8, 9, 11]}
-                  label={dict.home.trend}
-                />
-                <CountryBar data={stats.byCountry} title={dict.home.byCountry} />
-                <ModeDonut
-                  silent={silentCount}
-                  read={readCount}
-                  labels={{ silent: dict.home.silent, read: dict.home.read }}
-                />
-              </aside>
-            )}
+          {/* 중앙 영역 — 지구본 + 좌우 패널.
+              국가 선택 상태는 클라이언트에서 관리하므로 GlobeDashboard가 감싼다.
+              미선택 시 좌우에 보여줄 전역 패널은 서버에서 만들어 넘긴다. */}
+          <GlobeDashboard
+            locale={locale}
+            countries={features as never}
+            activeCodes={activeCodes}
+            cities={cities}
+            disasters={disasters}
+            wirePairs={wirePairs}
+            dict={{
+              globeHint: dict.home.globeHint,
+              backToWorld: dict.home.backToWorld,
+              prayNow: dict.home.prayNow,
+              prayerTopics: dict.home.prayerTopics,
+              noTopics: dict.home.noTopics,
+              capital: dict.home.capital,
+              population: dict.home.population,
+              region: dict.home.region,
+              language: dict.home.language,
+              lifeExpectancy: dict.home.lifeExpectancy,
+              literacy: dict.home.literacy,
+              government: dict.home.government,
+              loading: dict.home.loading,
+              notPublished: dict.home.notPublished,
+              urgent: dict.home.urgent,
+              openDetail: dict.home.openDetail,
+              silentPrayerHint: dict.home.silentPrayerHint,
+              disasterTypes: dict.home.disasterTypes,
+              disastersNow: dict.home.disastersNow,
+            }}
+            statsPanel={
+              stats ? (
+                <>
+                  <StatCard
+                    label={dict.home.totalSessions}
+                    value={stats.totalSessions.toLocaleString()}
+                    delta="↑"
+                    sub={dict.home.weekSessions}
+                    spark={[2, 4, 3, 5, 6, 5, 8, 7, 9, 11, 10, 12]}
+                  />
+                  <StatCard
+                    label={dict.home.totalMinutes}
+                    value={`${stats.totalMinutes.toLocaleString()}m`}
+                    accent="#34d399"
+                    spark={[3, 5, 4, 6, 5, 7, 9, 8, 10, 12, 11, 14]}
+                  />
+                  <StatCard
+                    label={dict.home.countriesPrayed}
+                    value={stats.countriesPrayed.toLocaleString()}
+                    accent="#a78bfa"
+                  />
+                </>
+              ) : null
+            }
+            chartsPanel={
+              stats ? (
+                <>
+                  <TrendChart
+                    data={[2, 3, 2, 4, 5, 4, 6, 7, 6, 8, 9, 11]}
+                    label={dict.home.trend}
+                  />
+                  <CountryBar data={stats.byCountry} title={dict.home.byCountry} />
+                  <ModeDonut
+                    silent={silentCount}
+                    read={readCount}
+                    labels={{ silent: dict.home.silent, read: dict.home.read }}
+                  />
+                </>
+              ) : null
+            }
+          >
 
             {/* 중앙 히어로 (모바일) */}
             <div className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center lg:hidden">
@@ -172,7 +218,7 @@ export default async function HomePage({
                 sub={dict.home.liveSub}
               />
             )}
-          </div>
+          </GlobeDashboard>
 
           {/* 하단 실시간 기도 피드 */}
           <PrayerWire

@@ -49,7 +49,7 @@ export function LoginForm({
 
       <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
         <div className="h-px flex-1 bg-border" />
-        <span>OR</span>
+        <span>{locale === "ko" ? "또는" : "OR"}</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 

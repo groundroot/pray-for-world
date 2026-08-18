@@ -39,7 +39,9 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 루트가 아닌 정적 자산/_next 경로는 건너뜀
+  // /api는 로케일이 없는 경로다 — 리다이렉트하면 /ko/api/... 로 끌려가 404가 된다.
   if (
+    pathname.startsWith("/api/") ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/manifest") ||
@@ -70,6 +72,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/.*|data/.*).*)",
+    // _next 내부 경로와 "확장자가 있는 마지막 경로 세그먼트"(= public/ 정적 파일)는 제외한다.
+    // 파일을 하나씩 열거하면 자산을 추가할 때마다 리다이렉트에 걸린다 —
+    // sw.js가 그랬고, /textures/*.jpg가 같은 이유로 307을 맞았다.
+    "/((?!_next/|.*\\.[^/]+$).*)",
   ],
 };

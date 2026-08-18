@@ -35,8 +35,10 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!(LOCALES as readonly string[]).includes(locale)) notFound();
 
+  // 다크 기본 — 지구본·글래스 패널·기도 화면이 모두 어두운 배경을 전제로 설계됐다.
+  // 라이트 모드였을 때 로그인 화면만 크림색으로 떠서 다른 제품처럼 보였다.
   return (
-    <html lang={locale as Locale} className="h-full">
+    <html lang={locale as Locale} className="dark h-full">
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
         <ServiceWorkerRegistration />

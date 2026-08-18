@@ -109,7 +109,7 @@ export default async function CountryDetailPage({
       {geo && (
         <section className="mb-8">
           <h2 className="mb-3 text-xl font-semibold">{dict.country.map}</h2>
-          <div className="overflow-hidden rounded-lg border bg-card p-2">
+          <div className="panel overflow-hidden p-2">
             <CountryMap geojson={geo} className="h-auto w-full" />
           </div>
         </section>
@@ -118,7 +118,7 @@ export default async function CountryDetailPage({
       {/* 기본 팩트 */}
       <section className="mb-8">
         <h2 className="mb-3 text-xl font-semibold">{dict.country.basicFacts}</h2>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border bg-card p-4 text-sm sm:grid-cols-3">
+        <dl className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:grid-cols-3">
           <FactItem label={dict.world.capital} value={country.capital} />
           <FactItem
             label={dict.world.population}
@@ -173,7 +173,7 @@ export default async function CountryDetailPage({
 
       {/* 종교·선교·박해 지표 */}
       <ReligionSection religions={religions} locale={locale} dict={dict.country} />
-      <MissionSection indicator={mission} dict={dict.country} />
+      <MissionSection indicator={mission} locale={locale} dict={dict.country} />
       <PersecutionSection
         indicator={persecution}
         locale={locale}
@@ -184,11 +184,15 @@ export default async function CountryDetailPage({
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-semibold">{dict.country.prayerTopics}</h2>
         {topics.length === 0 ? (
-          <p className="text-muted-foreground">{dict.country.noData}</p>
+          // 기도제목이 없는 166개국에서 "정보 없음"은 막다른 길로 읽힌다.
+          // 홈 패널과 같은 안내로 통일한다.
+          <p className="panel p-4 text-sm leading-relaxed text-white/60">
+            {dict.home.silentPrayerHint}
+          </p>
         ) : (
           <ul className="flex flex-col gap-3">
             {topics.map((topic, i) => (
-              <li key={topic.id} className="rounded-lg border bg-card p-4">
+              <li key={topic.id} className="panel p-4">
                 <span className="text-sm font-medium text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -211,8 +215,8 @@ function FactItem({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
     <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="font-medium">{value}</dd>
+      <dt className="panel-label">{label}</dt>
+      <dd className="panel-value mt-0.5 font-medium text-white">{value}</dd>
     </div>
   );
 }
@@ -220,7 +224,7 @@ function FactItem({ label, value }: { label: string; value: string | null }) {
 function DetailNote({ title, body }: { title: string; body: string | null }) {
   if (!body) return null;
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="panel p-4">
       <h3 className="mb-1 text-sm font-semibold">{title}</h3>
       <p className="text-sm text-muted-foreground">{body}</p>
     </div>

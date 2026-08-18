@@ -77,12 +77,15 @@ export function ReligionSection({
 
 export function MissionSection({
   indicator,
+  locale,
   dict,
 }: {
   indicator: MissionIndicator | null;
+  locale?: string;
   dict: Dict;
 }) {
   if (!indicator) return null;
+  const isKo = locale === "ko";
   return (
     <section className="mt-8">
       <h2 className="mb-4 text-xl font-semibold">{dict.mission}</h2>
@@ -90,25 +93,33 @@ export function MissionSection({
         <ul className="flex flex-col gap-2 text-sm">
           {indicator.unreached_people_groups != null && (
             <li className="flex justify-between">
-              <span className="text-muted-foreground">Unreached groups</span>
+              <span className="text-muted-foreground">
+                {isKo ? "미전도 종족" : "Unreached groups"}
+              </span>
               <span>{indicator.unreached_people_groups}</span>
             </li>
           )}
           {indicator.evangelized_percent != null && (
             <li className="flex justify-between">
-              <span className="text-muted-foreground">Evangelized</span>
+              <span className="text-muted-foreground">
+                {isKo ? "복음화율" : "Evangelized"}
+              </span>
               <span>{indicator.evangelized_percent}%</span>
             </li>
           )}
           {indicator.bible_translation_status && (
             <li className="flex justify-between">
-              <span className="text-muted-foreground">Bible translation</span>
+              <span className="text-muted-foreground">
+                {isKo ? "성경 번역 현황" : "Bible translation"}
+              </span>
               <span>{indicator.bible_translation_status}</span>
             </li>
           )}
           {indicator.missionary_access && (
             <li className="flex justify-between">
-              <span className="text-muted-foreground">Missionary access</span>
+              <span className="text-muted-foreground">
+                {isKo ? "선교사 입국/활동" : "Missionary access"}
+              </span>
               <span>{indicator.missionary_access}</span>
             </li>
           )}
@@ -134,6 +145,7 @@ export function PersecutionSection({
   dict: Dict;
 }) {
   if (!indicator) return null;
+  const isKo = locale === "ko";
   const levelLabel = (v: string | null) =>
     (v && LEVEL_LABELS[v]?.[locale as "ko" | "en"]) ?? v ?? "-";
 
@@ -155,7 +167,7 @@ export function PersecutionSection({
             </span>
             {indicator.wwl_rank != null && (
               <span className="text-sm text-muted-foreground">
-                WWL Rank #{indicator.wwl_rank}
+                {isKo ? `세계 박해 순위(WWL) #${indicator.wwl_rank}` : `WWL Rank #${indicator.wwl_rank}`}
               </span>
             )}
           </div>
@@ -163,13 +175,17 @@ export function PersecutionSection({
         <ul className="flex flex-col gap-2 text-sm">
           {indicator.government_restrictions && (
             <li className="flex justify-between">
-              <span className="text-muted-foreground">Government</span>
+              <span className="text-muted-foreground">
+                {isKo ? "정부 규제" : "Government"}
+              </span>
               <span>{levelLabel(indicator.government_restrictions)}</span>
             </li>
           )}
           {indicator.social_hostilities && (
             <li className="flex justify-between">
-              <span className="text-muted-foreground">Social</span>
+              <span className="text-muted-foreground">
+                {isKo ? "사회적 적대감" : "Social"}
+              </span>
               <span>{levelLabel(indicator.social_hostilities)}</span>
             </li>
           )}
