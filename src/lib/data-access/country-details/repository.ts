@@ -16,6 +16,9 @@ export interface CountryDetailInfo {
   hdiRank: number | null;
   humanRightsNote: string | null;
   politicalNote: string | null;
+  politicalSpectrumLabel: string | null;
+  rulingPartyName: string | null;
+  religiousFreedomNote: string | null;
   culturalNote: string | null;
   socialNote: string | null;
   economicNote: string | null;
@@ -40,6 +43,9 @@ interface CountryDetailRow {
   country_detail_translations: Array<{
     locale: string;
     political_note: string | null;
+    political_spectrum_label?: string | null;
+    ruling_party_name?: string | null;
+    religious_freedom_note?: string | null;
     cultural_note: string | null;
     social_note: string | null;
     economic_note: string | null;
@@ -62,7 +68,7 @@ export async function getCountryDetails(
       `government_type, head_of_state, independence, gdp_nominal_usd, gdp_per_capita_usd,
        currency_name, official_language, literacy_rate, life_expectancy, hdi_rank,
        human_rights_note, reference_year, source_id,
-       country_detail_translations(locale, political_note, cultural_note, social_note, economic_note),
+       country_detail_translations(locale, political_note, political_spectrum_label, ruling_party_name, religious_freedom_note, cultural_note, social_note, economic_note),
        sources(id, name, url, organization)`
     )
     .eq("country_id", countryId)
@@ -74,7 +80,16 @@ export async function getCountryDetails(
   const row = data as unknown as CountryDetailRow;
   const translations = row.country_detail_translations ?? [];
   const fallbackOrder: Locale[] = [locale, "en"];
-  const pick = (key: "political_note" | "cultural_note" | "social_note" | "economic_note") => {
+  const pick = (
+    key:
+      | "political_note"
+      | "political_spectrum_label"
+      | "ruling_party_name"
+      | "religious_freedom_note"
+      | "cultural_note"
+      | "social_note"
+      | "economic_note"
+  ) => {
     for (const l of fallbackOrder) {
       const t = translations.find((tr) => tr.locale === l);
       if (t?.[key]) return t[key];
@@ -95,6 +110,9 @@ export async function getCountryDetails(
     hdiRank: row.hdi_rank ?? null,
     humanRightsNote: row.human_rights_note ?? null,
     politicalNote: pick("political_note"),
+    politicalSpectrumLabel: pick("political_spectrum_label"),
+    rulingPartyName: pick("ruling_party_name"),
+    religiousFreedomNote: pick("religious_freedom_note"),
     culturalNote: pick("cultural_note"),
     socialNote: pick("social_note"),
     economicNote: pick("economic_note"),

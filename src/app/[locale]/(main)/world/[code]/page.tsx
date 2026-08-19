@@ -154,10 +154,40 @@ export default async function CountryDetailPage({
         <section className="mb-8">
           <h2 className="mb-3 text-xl font-semibold">{dict.country.overview}</h2>
           <div className="flex flex-col gap-4">
-            <DetailNote
-              title={dict.country.government}
-              body={details.politicalNote ?? details.governmentType}
-            />
+            {/* 정치 체제 및 집권 세력 성향 (보수/진보 등) */}
+            <div className="panel p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">{dict.country.government}</h3>
+                {details.politicalSpectrumLabel && (
+                  <span className="rounded-full bg-blue-500/20 px-2.5 py-0.5 text-xs font-medium text-blue-300">
+                    {details.politicalSpectrumLabel}
+                  </span>
+                )}
+              </div>
+              {details.rulingPartyName && (
+                <p className="mt-2 text-xs font-medium text-amber-300">
+                  {locale === "ko" ? "집권 세력 / 정당" : "Ruling Party / Leadership"}: {details.rulingPartyName}
+                </p>
+              )}
+              {(details.politicalNote ?? details.governmentType) && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {details.politicalNote ?? details.governmentType}
+                </p>
+              )}
+            </div>
+
+            {/* 종교의 자유 및 영적 상황 요약 */}
+            {details.religiousFreedomNote && (
+              <div className="panel border-amber-500/20 bg-amber-500/5 p-4">
+                <h3 className="text-sm font-semibold text-amber-200">
+                  {locale === "ko" ? "종교의 자유 및 영적 상황" : "Religious Freedom & Spiritual Situation"}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-amber-100/90">
+                  {details.religiousFreedomNote}
+                </p>
+              </div>
+            )}
+
             <DetailNote title={dict.country.culture} body={details.culturalNote} />
             <DetailNote title={dict.country.society} body={details.socialNote} />
             <DetailNote title={dict.country.economy} body={details.economicNote} />

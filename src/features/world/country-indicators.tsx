@@ -16,13 +16,23 @@ type Dict = {
 };
 
 const CATEGORY_LABELS: Record<string, { ko: string; en: string }> = {
-  christianity: { ko: "기독교", en: "Christianity" },
-  islam: { ko: "이슬람", en: "Islam" },
+  christianity: { ko: "기독교 (전체)", en: "Christianity (Total)" },
+  protestant: { ko: "개신교 (복음주의/오순절 등)", en: "Protestant" },
+  catholic: { ko: "로마 가톨릭", en: "Roman Catholic" },
+  orthodox: { ko: "동방 정교회", en: "Eastern Orthodox" },
+  anglican: { ko: "성공회", en: "Anglican" },
+  islam: { ko: "이슬람 (전체)", en: "Islam (Total)" },
+  sunni_islam: { ko: "수니파 이슬람", en: "Sunni Islam" },
+  shia_islam: { ko: "시아파 이슬람", en: "Shia Islam" },
   hinduism: { ko: "힌두교", en: "Hinduism" },
-  buddhism: { ko: "불교", en: "Buddhism" },
-  traditional: { ko: "전통 종교", en: "Traditional" },
-  non_religious: { ko: "무종교", en: "Non-religious" },
-  other: { ko: "기타", en: "Other" },
+  buddhism: { ko: "불교 (전체)", en: "Buddhism (Total)" },
+  theravada_buddhism: { ko: "상좌부 불교", en: "Theravada Buddhism" },
+  mahayana_buddhism: { ko: "대승 불교", en: "Mahayana Buddhism" },
+  tibetan_buddhism: { ko: "티베트 불교", en: "Tibetan Buddhism" },
+  traditional: { ko: "전통 종교 / 민족 신앙", en: "Traditional / Folk" },
+  folk_religion: { ko: "토착 신앙 / 샤머니즘", en: "Folk Religion" },
+  non_religious: { ko: "무종교 / 무신론", en: "Non-religious / Atheist" },
+  other: { ko: "기타 종교", en: "Other" },
 };
 
 const LEVEL_LABELS: Record<string, { ko: string; en: string }> = {
