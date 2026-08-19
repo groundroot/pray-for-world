@@ -12,12 +12,21 @@ const NAV = [
   { href: "/admin/content", icon: ShieldCheck, labelKo: "관리자", labelEn: "Admin" },
 ];
 
-export function DashboardSidebar({ locale }: { locale: string }) {
+export function DashboardSidebar({
+  locale,
+  canManageContent = false,
+}: {
+  locale: string;
+  canManageContent?: boolean;
+}) {
   const pathname = usePathname();
+  const navigation = canManageContent
+    ? NAV
+    : NAV.filter(({ href }) => href !== "/admin/content");
 
   return (
     <aside className="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-white/10 bg-black/20 py-4 backdrop-blur-md md:flex">
-      {NAV.map(({ href, icon: Icon, labelKo, labelEn }) => {
+      {navigation.map(({ href, icon: Icon, labelKo, labelEn }) => {
         const active = href !== "/world" && pathname.includes(href.split("/")[1]);
         const label = locale === "ko" ? labelKo : labelEn;
         return (

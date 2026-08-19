@@ -9,6 +9,7 @@ import { getGlobalPrayerStats } from "@/lib/data-access/prayer-events/stats";
 import { type PrayerWirePair } from "@/lib/data-access/prayer-events/wire";
 import { getKoreaWirePairs } from "@/lib/data-access/prayer-events/korea-wires";
 import { getDisasters, type DisasterEvent } from "@/lib/data-access/disasters/gdacs";
+import { getActiveEmergencyEvents } from "@/lib/data-access/emergency/repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/button";
 import { type City } from "@/components/globe/globe-island";
@@ -21,6 +22,7 @@ import { ModeDonut } from "@/components/dashboard/mode-donut";
 import { CountryBar } from "@/components/dashboard/country-bar";
 import { TrendChart } from "@/components/dashboard/trend-chart";
 import { LiveCard } from "@/components/dashboard/live-card";
+import { EmergencyBanner } from "@/components/dashboard/emergency-banner";
 import type { Locale } from "@/lib/i18n";
 
 // 지구본 재검증 주기 (국가 데이터 반영) — 1일
@@ -39,6 +41,16 @@ export default async function HomePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  let canManageContent = false;
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    canManageContent = profile?.role === "editor" || profile?.role === "admin";
+  }
 
   // 정보 있는 국가 (has_details) 조회 — 금색 하이라이트용
   const countries = await getCountries(supabase, { locale: locale as Locale });
@@ -98,6 +110,14 @@ export default async function HomePage({
     disasters = [];
   }
 
+  // 활성 긴급 기도 이벤트 (재난·테러·전쟁·박해)
+  let emergencies: Awaited<ReturnType<typeof getActiveEmergencyEvents>> = [];
+  try {
+    emergencies = await getActiveEmergencyEvents(supabase, locale as Locale);
+  } catch {
+    emergencies = [];
+  }
+
   const silentCount = stats?.byMode.find((m) => m.mode === "silent")?.count ?? 0;
   const readCount = stats?.byMode.find((m) => m.mode === "read")?.count ?? 0;
 
@@ -105,7 +125,7 @@ export default async function HomePage({
     <main className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#050d17]">
       <div className="flex h-full">
         {/* 좌측 사이드바 */}
-        <DashboardSidebar locale={locale} />
+        <DashboardSidebar locale={locale} canManageContent={canManageContent} />
 
         <div className="flex flex-1 flex-col">
           {/* 상단 헤더 */}
@@ -118,6 +138,18 @@ export default async function HomePage({
               login: dict.nav.login,
             }}
           />
+
+          {/* 긴급 기도 배너 (활성 이벤트 있을 때만) */}
+          {emergencies && emergencies.length > 0 && (
+            <EmergencyBanner
+              events={emergencies}
+              locale={locale}
+              dict={{
+                emergency: dict.home.emergency,
+                emergencyTypes: dict.home.emergencyTypes,
+              }}
+            />
+          )}
 
           {/* 중앙 영역 — 지구본 + 좌우 패널.
               국가 선택 상태는 클라이언트에서 관리하므로 GlobeDashboard가 감싼다.

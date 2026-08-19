@@ -60,6 +60,7 @@ export function PrayerTimer({
   const [elapsed, setElapsed] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [startedAt, setStartedAt] = useState<Date | null>(null);
+  const [endedAt, setEndedAt] = useState<Date | null>(null);
   const [finished, setFinished] = useState(false);
   const [clientId, setClientId] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -104,6 +105,7 @@ export function PrayerTimer({
   // finish 시 상태 저장 (하단 form의 hidden input으로 전달)
   const finishPrayer = () => {
     if (intervalRef.current) clearInterval(intervalRef.current);
+    setEndedAt(new Date());
     setIsRunning(false);
     setFinished(true);
   };
@@ -194,7 +196,7 @@ export function PrayerTimer({
           <input
             type="hidden"
             name="endedAt"
-            value={new Date().toISOString()}
+            value={endedAt?.toISOString() ?? ""}
           />
           <input type="hidden" name="durationSeconds" value={elapsed} />
           <input type="hidden" name="clientId" value={clientId ?? ""} />
@@ -202,11 +204,12 @@ export function PrayerTimer({
           {saveState.status !== "saved" && (
             <Button
               type="submit"
-              disabled={saveState.status === "error"}
             >
               {saveState.status === "idle"
                 ? dict.finishAndSave
-                : dict.saving}
+                : saveState.status === "error"
+                  ? dict.retry
+                  : dict.saving}
             </Button>
           )}
 

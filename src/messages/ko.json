@@ -59,7 +59,15 @@
       "VO": "화산",
       "TS": "쓰나미"
     },
-    "silentPrayerHint": "아직 등록된 기도제목이 없습니다. 이 나라를 위해 조용히 기도해 주세요."
+    "silentPrayerHint": "아직 등록된 기도제목이 없습니다. 이 나라를 위해 조용히 기도해 주세요.",
+    "emergency": "긴급",
+    "emergencyTypes": {
+      "disaster": "재난",
+      "terrorism": "테러",
+      "war": "전쟁",
+      "persecution": "박해",
+      "other": "기타"
+    }
   },
   "login": {
     "title": "Pray for World에 오신 것을 환영합니다",
@@ -105,7 +113,9 @@
     "government": "정치",
     "culture": "문화",
     "society": "사회",
-    "economy": "경제"
+    "economy": "경제",
+    "prayerTopicHistory": "이전 기도제목",
+    "validPeriod": "기간"
   },
   "prayer": {
     "prayFor": "를 위해 기도합니다",

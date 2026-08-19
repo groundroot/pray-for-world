@@ -4,7 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCountryByCode } from "@/lib/data-access/countries/repository";
-import { getPrayerTopicsByCountry } from "@/lib/data-access/prayer-topics/repository";
+import {
+  getPrayerTopicsByCountry,
+  getPrayerTopicHistory,
+} from "@/lib/data-access/prayer-topics/repository";
 import {
   getCountryReligions,
   getMissionIndicator,
@@ -23,6 +26,7 @@ import {
   PersecutionSection,
 } from "@/features/world/country-indicators";
 import { CountryMap } from "@/features/world/country-map";
+import { PrayerTopicHistory } from "@/features/world/prayer-topic-history";
 
 export const dynamic = "force-static";
 // 콘텐츠 게시/수집 반영 주기 (분기 갱신) — 하루 단위 재검증
@@ -70,8 +74,9 @@ export default async function CountryDetailPage({
 
   if (!country) notFound();
 
-  const [topics, religions, mission, persecution, details, geo] = await Promise.all([
+  const [topics, topicHistory, religions, mission, persecution, details, geo] = await Promise.all([
     getPrayerTopicsByCountry(supabase, code.toUpperCase(), locale as Locale),
+    getPrayerTopicHistory(supabase, code.toUpperCase(), locale as Locale),
     getCountryReligions(supabase, country.id),
     getMissionIndicator(supabase, country.id),
     getPersecutionIndicator(supabase, country.id),
@@ -237,6 +242,16 @@ export default async function CountryDetailPage({
           </ul>
         )}
       </section>
+
+      {/* 이전 기도제목 히스토리 */}
+      <PrayerTopicHistory
+        history={topicHistory}
+        dict={{
+          prayerTopicHistory: dict.country.prayerTopicHistory,
+          validPeriod: dict.country.validPeriod,
+          noData: dict.country.noData,
+        }}
+      />
     </main>
   );
 }

@@ -1,0 +1,125 @@
+- generic [active] [ref=f6e1]:
+  - main [ref=f6e2]:
+    - generic [ref=f6e3]:
+      - complementary [ref=f6e4]:
+        - link "세계" [ref=f6e5] [cursor=pointer]:
+          - /url: /ko/world
+        - link "기도" [ref=f6e9] [cursor=pointer]:
+          - /url: /ko/pray/kr
+        - link "내 기도" [ref=f6e12] [cursor=pointer]:
+          - /url: /ko/dashboard
+      - generic [ref=f6e18]:
+        - generic [ref=f6e19]:
+          - link "Pray for World" [ref=f6e20] [cursor=pointer]:
+            - /url: /ko
+          - generic [ref=f6e21]: 나라 검색
+          - link "로그인" [ref=f6e27] [cursor=pointer]:
+            - /url: /ko/login
+        - generic [ref=f6e28]:
+          - generic [ref=f6e29]:
+            - generic:
+              - paragraph: 드래그로 회전 · 국가를 클릭해보세요
+          - complementary:
+            - generic:
+              - generic:
+                - paragraph: 총 기도
+                - generic: ↑
+              - paragraph: "100"
+              - generic:
+                - paragraph: 이번 주
+            - generic:
+              - generic:
+                - paragraph: 기도 시간(분)
+              - paragraph: 1,589m
+            - generic:
+              - generic:
+                - paragraph: 기도한 국가
+              - paragraph: "27"
+          - complementary:
+            - generic:
+              - generic:
+                - paragraph: 기도 트렌드
+                - generic: ↑
+            - generic:
+              - paragraph: 국가별 기도
+              - generic:
+                - generic:
+                  - generic: "8"
+                  - generic: CN
+                - generic:
+                  - generic: "6"
+                  - generic: IQ
+                - generic:
+                  - generic: "5"
+                  - generic: KE
+                - generic:
+                  - generic: "5"
+                  - generic: ET
+                - generic:
+                  - generic: "5"
+                  - generic: BD
+            - generic:
+              - generic:
+                - generic:
+                  - generic: "100"
+                  - generic: total
+              - generic:
+                - generic:
+                  - generic: 묵상
+                  - generic: 59%
+                - generic:
+                  - generic: 기도문
+                  - generic: 41%
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: "2"
+                    - generic: "2"
+                  - generic:
+                    - generic: "3"
+                    - generic: "3"
+                - generic: ":"
+                - generic:
+                  - generic:
+                    - generic: "4"
+                    - generic: "4"
+                  - generic:
+                    - generic: "6"
+                    - generic: "6"
+                - generic: ":"
+                - generic:
+                  - generic:
+                    - generic: "4"
+                    - generic: "4"
+                  - generic:
+                    - generic: "9"
+                    - generic: "9"
+              - paragraph: 8월 19일 (수) · Asia/Seoul
+            - generic:
+              - button "진행 중 재난" [pressed] [ref=f6e32]
+              - generic:
+                - generic:
+                  - text: 지진
+                  - generic: "30"
+                - generic:
+                  - text: 홍수
+                  - generic: "23"
+                - generic:
+                  - text: 태풍
+                  - generic: "19"
+                - generic:
+                  - text: 산불
+                  - generic: "14"
+                - generic:
+                  - text: 가뭄
+                  - generic: "7"
+                - generic:
+                  - text: 화산
+                  - generic: "5"
+        - generic [ref=f6e35]:
+          - paragraph [ref=f6e38]: 실시간 기도 소식
+          - paragraph [ref=f6e39]: 아직 기도가 없습니다 — 첫 기도의 주인공이 되어보세요
+  - button "Open Next.js Dev Tools" [ref=f6e45] [cursor=pointer]
+  - alert [ref=f6e49]

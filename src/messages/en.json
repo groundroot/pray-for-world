@@ -59,7 +59,15 @@
       "VO": "Volcano",
       "TS": "Tsunami"
     },
-    "silentPrayerHint": "No prayer topics yet. You can still pray silently for this nation."
+    "silentPrayerHint": "No prayer topics yet. You can still pray silently for this nation.",
+    "emergency": "Emergency",
+    "emergencyTypes": {
+      "disaster": "Disaster",
+      "terrorism": "Terrorism",
+      "war": "War",
+      "persecution": "Persecution",
+      "other": "Other"
+    }
   },
   "login": {
     "title": "Welcome to Pray for World",
@@ -105,7 +113,9 @@
     "government": "Politics",
     "culture": "Culture",
     "society": "Society",
-    "economy": "Economy"
+    "economy": "Economy",
+    "prayerTopicHistory": "Previous Prayer Topics",
+    "validPeriod": "Period"
   },
   "prayer": {
     "prayFor": "Praying for",

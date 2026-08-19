@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "verify:phase5": "node scripts/verify-phase5.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

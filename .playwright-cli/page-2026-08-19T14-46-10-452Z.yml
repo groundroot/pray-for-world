@@ -1,0 +1,13 @@
+- generic [active] [ref=f5e1]:
+  - main [ref=f5e2]:
+    - heading "Pray for World에 오신 것을 환영합니다" [level=1] [ref=f5e3]
+    - paragraph [ref=f5e4]: 국가와 민족을 위해 함께 기도해요
+    - generic [ref=f5e5]:
+      - button "Google로 계속하기" [ref=f5e6]
+      - button "Apple로 계속하기" [ref=f5e7]
+      - generic [ref=f5e8]: 또는
+      - generic [ref=f5e12]:
+        - textbox "이메일 주소" [ref=f5e13]
+        - button "매직 링크 보내기" [ref=f5e14]
+  - button "Open Next.js Dev Tools" [ref=f5e20] [cursor=pointer]
+  - alert [ref=f5e24]

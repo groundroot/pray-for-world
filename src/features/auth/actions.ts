@@ -30,7 +30,9 @@ export async function signInWithEmail(
   }
 
   const supabase = await createClient();
-  const origin = (await headers()).get("origin");
+  const origin =
+    (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_APP_URL;
+  if (!origin) return { error: "login_error" };
 
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data,
@@ -51,9 +53,11 @@ export async function signInWithOAuth(
   provider: "google" | "apple"
 ): Promise<void> {
   const supabase = await createClient();
-  const origin = (await headers()).get("origin");
+  const origin =
+    (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_APP_URL;
+  if (!origin) throw new Error("OAuth login failed");
 
-  const { error } = await supabase.auth.signInWithOAuth({
+  const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
       redirectTo: `${origin}/${locale}/auth/callback`,
@@ -61,7 +65,8 @@ export async function signInWithOAuth(
   });
 
   if (error) throw new Error("OAuth login failed");
-  redirect(`/${locale}/auth/callback`);
+  if (!data.url) throw new Error("OAuth login failed");
+  redirect(data.url);
 }
 
 /** 로그아웃 — 홈으로 리다이렉트 */

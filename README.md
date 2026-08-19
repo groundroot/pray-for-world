@@ -53,5 +53,7 @@ supabase db push
 npm run dev      # 개발 서버
 npm run build    # 프로덕션 빌드
 npm run lint     # ESLint
+npm run typecheck # TypeScript 타입 검사
+npm run verify:phase5 # Phase 5 출시 준비 정적 점검
 npm run start    # 프로덕션 서버
 ```
