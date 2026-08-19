@@ -13694,3 +13694,121 @@ from public.prayer_topics
 where country_id = (select id from public.countries where code = 'ZW') and sort_order = 4 and status = 'published'
 on conflict (topic_id, locale) do nothing;
 
+
+-- ============================================================
+-- AG : 앤티가 바부다 (Antigua and Barbuda)
+-- ============================================================
+update public.country_details
+set
+  political_spectrum = 'parliamentary_democracy',
+  published_at = coalesce(published_at, now())
+where country_id = (select id from public.countries where code = 'AG');
+
+insert into public.country_detail_translations (detail_id, locale, political_spectrum_label, ruling_party_name, religious_freedom_note)
+select
+  d.id,
+  'ko',
+  '입헌군주제 / 의회민주주의 (카리브해 도서국)',
+  '앤티가 바부다 노동당(ABLP)',
+  '기독교가 인구 대다수를 차지하며 신앙의 자유가 보장되어 있습니다. 관광업 중심 경제 속 도덕적 세속화 극복과 청소년 영적 지도가 주요 기도제목입니다.'
+from public.country_details d
+join public.countries c on c.id = d.country_id
+where c.code = 'AG'
+on conflict (detail_id, locale) do update set
+  political_spectrum_label = excluded.political_spectrum_label,
+  ruling_party_name = excluded.ruling_party_name,
+  religious_freedom_note = excluded.religious_freedom_note;
+
+insert into public.prayer_topics (id, country_id, category, sort_order, status, is_urgent)
+values (gen_random_uuid(), (select id from public.countries where code = 'AG'), 'church', 1, 'published', false);
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'ko', '살아있는 예배와 성결한 삶', '형식적인 종교성을 넘어 삶의 모든 영역에서 그리스도를 증언하는 성도들이 되도록 기도합니다.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'AG') and sort_order = 1 and status = 'published' on conflict (topic_id, locale) do nothing;
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'en', 'Living Worship and Holy Living', 'Pray for believers in Antigua and Barbuda to bear witness to Christ across all spheres of life.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'AG') and sort_order = 1 and status = 'published' on conflict (topic_id, locale) do nothing;
+
+insert into public.prayer_topics (id, country_id, category, sort_order, status, is_urgent)
+values (gen_random_uuid(), (select id from public.countries where code = 'AG'), 'youth', 2, 'published', false);
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'ko', '청소년과 다음세대의 영적 회복', '젊은이들이 세상의 유혹을 이기고 성경적 가치관으로 세워지도록 기도합니다.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'AG') and sort_order = 2 and status = 'published' on conflict (topic_id, locale) do nothing;
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'en', 'Spiritual Renewal for the Youth', 'Pray that youth overcome worldly temptations and are rooted in biblical truth.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'AG') and sort_order = 2 and status = 'published' on conflict (topic_id, locale) do nothing;
+
+-- ============================================================
+-- TD : 차드 (Chad)
+-- ============================================================
+update public.country_details
+set
+  political_spectrum = 'transitional_republic',
+  published_at = coalesce(published_at, now())
+where country_id = (select id from public.countries where code = 'TD');
+
+insert into public.country_detail_translations (detail_id, locale, political_spectrum_label, ruling_party_name, religious_freedom_note)
+select
+  d.id,
+  'ko',
+  '대통령제 공화국 (사헬 지역 안보 위기)',
+  '과도 국가 연합 정부',
+  '북부 이슬람과 남부 기독교/정령신앙이 공존하며 사헬 지역 테러 위협과 난민 유입으로 큰 고통을 겪고 있습니다. 성도들의 안전과 복음 전파가 시급합니다.'
+from public.country_details d
+join public.countries c on c.id = d.country_id
+where c.code = 'TD'
+on conflict (detail_id, locale) do update set
+  political_spectrum_label = excluded.political_spectrum_label,
+  ruling_party_name = excluded.ruling_party_name,
+  religious_freedom_note = excluded.religious_freedom_note;
+
+insert into public.prayer_topics (id, country_id, category, sort_order, status, is_urgent)
+values (gen_random_uuid(), (select id from public.countries where code = 'TD'), 'persecution', 1, 'published', true);
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'ko', '사헬 지역 분쟁과 신자들의 보호', '극단주의 무장세력의 위협 속에서도 차드의 교회와 성도들이 안전하게 신앙을 지키도록 기도합니다.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'TD') and sort_order = 1 and status = 'published' on conflict (topic_id, locale) do nothing;
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'en', 'Protection for Believers Amid Sahel Conflict', 'Pray for the safety and perseverance of the church in Chad facing armed extremist threats.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'TD') and sort_order = 1 and status = 'published' on conflict (topic_id, locale) do nothing;
+
+insert into public.prayer_topics (id, country_id, category, sort_order, status, is_urgent)
+values (gen_random_uuid(), (select id from public.countries where code = 'TD'), 'disaster', 2, 'published', false);
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'ko', '식량 위기와 난민 구호', '수단 등 인접국 피난민과 식량 부족으로 고통받는 이들에게 긍휼과 도움이 전해지도록 기도합니다.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'TD') and sort_order = 2 and status = 'published' on conflict (topic_id, locale) do nothing;
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'en', 'Relief for Refugees and Food Crisis', 'Pray for mercy and essential humanitarian aid for refugees and those suffering from malnutrition.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'TD') and sort_order = 2 and status = 'published' on conflict (topic_id, locale) do nothing;
+
+-- ============================================================
+-- GD : 그레나다 (Grenada)
+-- ============================================================
+update public.country_details
+set
+  political_spectrum = 'parliamentary_democracy',
+  published_at = coalesce(published_at, now())
+where country_id = (select id from public.countries where code = 'GD');
+
+insert into public.country_detail_translations (detail_id, locale, political_spectrum_label, ruling_party_name, religious_freedom_note)
+select
+  d.id,
+  'ko',
+  '입헌군주제 / 의회민주주의 (카리브해 도서국)',
+  '국민민주회의(NDC)',
+  '인구의 대다수가 기독교인이며 종교의 자유가 보장됩니다. 기후 재난 대비와 지역사회를 섬기는 교회의 사역이 활발해지길 필요로 합니다.'
+from public.country_details d
+join public.countries c on c.id = d.country_id
+where c.code = 'GD'
+on conflict (detail_id, locale) do update set
+  political_spectrum_label = excluded.political_spectrum_label,
+  ruling_party_name = excluded.ruling_party_name,
+  religious_freedom_note = excluded.religious_freedom_note;
+
+insert into public.prayer_topics (id, country_id, category, sort_order, status, is_urgent)
+values (gen_random_uuid(), (select id from public.countries where code = 'GD'), 'church', 1, 'published', false);
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'ko', '성경적 제자 양성과 교회의 연합', '그레나다의 모든 교회가 사랑 안에서 하나 되어 지역사회의 빛과 소금이 되도록 기도합니다.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'GD') and sort_order = 1 and status = 'published' on conflict (topic_id, locale) do nothing;
+insert into public.prayer_topic_translations (topic_id, locale, title, body)
+select id, 'en', 'Discipleship and Church Unity', 'Pray that churches in Grenada unite in love to be the salt and light of their communities.'
+from public.prayer_topics where country_id = (select id from public.countries where code = 'GD') and sort_order = 1 and status = 'published' on conflict (topic_id, locale) do nothing;
+
