@@ -1,6 +1,7 @@
 // country repository — countries / country_translations 조회 (공개, published만)
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n";
+import capitalNamesKo from "@/lib/geo/capital-names-ko.json";
 
 export interface CountryListParams {
   locale: Locale;
@@ -13,6 +14,8 @@ export interface CountrySummary {
   code: string;
   emoji_flag: string | null;
   capital: string | null;
+  /** 영어 원문 — 한국어 화면에서도 영어로 검색할 수 있게 함께 넘긴다 */
+  capitalEn: string | null;
   population: number | null;
   region: string | null;
   subregion: string | null;
@@ -68,6 +71,12 @@ function pickLocaleName(
   return row?.name ?? "";
 }
 
+/** DB의 수도는 영어 원문뿐이라 한국어 이름은 정적 표에서 찾고, 없으면 원문을 쓴다. */
+function localCapital(code: string, capital: string | null, locale: Locale): string | null {
+  if (!capital || locale !== "ko") return capital;
+  return (capitalNamesKo as Record<string, string>)[code] ?? capital;
+}
+
 /**
  * 국가 목록 조회 (published만). 로케일별 이름, fallback: ko → en.
  * RLS가 published 게이트를 강제하므로 anon 키로도 안전하다.
@@ -101,7 +110,8 @@ export async function getCountries(
     id: row.id,
     code: row.code,
     emoji_flag: row.emoji_flag,
-    capital: row.capital,
+    capital: localCapital(row.code, row.capital, locale),
+    capitalEn: row.capital,
     population: row.population,
     region: row.region,
     subregion: row.subregion,
@@ -145,7 +155,8 @@ export async function getCountryByCode(
     id: row.id,
     code: row.code,
     emoji_flag: row.emoji_flag,
-    capital: row.capital,
+    capital: localCapital(row.code, row.capital, locale),
+    capitalEn: row.capital,
     population: row.population,
     region: row.region,
     subregion: row.subregion,

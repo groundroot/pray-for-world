@@ -3,8 +3,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Pray for World",
-    short_name: "Pray",
+    short_name: "Pray for World",
     description:
       "Every Nation. Every Language. Every Day. Pray for World.",
     start_url: "/ko/world",
@@ -23,6 +24,13 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/icons/icon-512.png",
         sizes: "512x512",
         type: "image/png",
+      },
+      {
+        // 십자가와 지평선이 안전 영역 안에 있어 같은 그림을 Android 아이콘 모양으로 잘라 쓴다
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };

@@ -1,6 +1,7 @@
 // dashboard repository — 본인 기도 세션 집계 (RLS-safe, 본인 데이터 한정)
 // 기도일은 profiles.timezone 기준 (DATABASE_SCHEMA.md §5)
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Locale } from "@/lib/i18n";
 import type { DashboardStats } from "@/types/database";
 
 export interface RecentSession {
@@ -74,12 +75,28 @@ export async function getDashboardStats(
   };
 }
 
+/** 본인이 기도한 국가의 ISO2 코드 (지도 표시용) */
+export async function getPrayedCountryCodes(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from("prayer_sessions")
+    .select("countries(code)")
+    .eq("user_id", userId);
+  if (error) throw new Error("Failed to load prayed countries");
+
+  const rows = (data ?? []) as unknown as { countries: { code: string } | null }[];
+  return new Set(rows.flatMap((row) => row.countries?.code ?? []));
+}
+
 /**
  * 최근 기도 세션 목록 (국가 정보 포함, 본인만)
  */
 export async function getRecentSessions(
   supabase: SupabaseClient,
   userId: string,
+  locale: Locale,
   limit = 10
 ): Promise<RecentSession[]> {
   const { data, error } = await supabase
@@ -96,12 +113,13 @@ export async function getRecentSessions(
 
   return ((data ?? []) as unknown as RecentSessionRow[]).map((row) => {
     const translations = row.countries?.country_translations ?? [];
+    const own = translations.find((t) => t.locale === locale);
     const ko = translations.find((t) => t.locale === "ko");
     const en = translations.find((t) => t.locale === "en");
     return {
       id: row.id,
       country_code: row.countries?.code ?? "",
-      country_name: ko?.name ?? en?.name ?? row.countries?.code ?? "",
+      country_name: own?.name ?? en?.name ?? ko?.name ?? row.countries?.code ?? "",
       emoji_flag: row.countries?.emoji_flag ?? null,
       duration_seconds: row.duration_seconds,
       created_at: row.created_at,

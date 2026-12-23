@@ -22,6 +22,7 @@ export interface PersecutionIndicator {
   social_hostilities: string | null;
   reference_year: number | null;
   source_name: string | null;
+  updated_at: string | null;
 }
 
 /**
@@ -109,7 +110,7 @@ export async function getPersecutionIndicator(
     .from("persecution_status")
     .select(
       `wwl_rank, wwl_level, government_restrictions, social_hostilities,
-       reference_year, source_id`
+       reference_year, source_id, updated_at`
     )
     .eq("country_id", countryId)
     .single();
@@ -122,6 +123,7 @@ export async function getPersecutionIndicator(
     social_hostilities: string | null;
     reference_year: number | null;
     source_id: string | null;
+    updated_at: string | null;
   };
   return {
     wwl_rank: row.wwl_rank,
@@ -130,5 +132,6 @@ export async function getPersecutionIndicator(
     social_hostilities: row.social_hostilities,
     reference_year: row.reference_year,
     source_name: await getSourceName(supabase, row.source_id),
+    updated_at: row.updated_at,
   };
 }

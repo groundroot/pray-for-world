@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { LOCALES, DEFAULT_LOCALE } from "@/lib/i18n/config";
+import { SESSION_MARKER, SESSION_MARKER_OPTIONS } from "@/lib/session-marker";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -26,13 +27,21 @@ export async function proxy(request: NextRequest) {
             // secure: HTTPS 배포에서 쿠키를 TLS 전송으로만 제한 (SECURITY.md §5)
             response.cookies.set(name, value, {
               ...options,
+              httpOnly: true,
               secure: process.env.NODE_ENV === "production",
             })
           );
         },
       },
     });
-    await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    // 정적 페이지의 헤더가 로그인 여부를 알 수 있게 표시만 남긴다
+    const marked = request.cookies.has(SESSION_MARKER);
+    if (user && !marked) response.cookies.set(SESSION_MARKER, "1", SESSION_MARKER_OPTIONS);
+    if (!user && marked) response.cookies.delete(SESSION_MARKER);
   }
 
   // ── 2) 로케일 감지 리다이렉트 (/ → /ko 또는 /en) ──

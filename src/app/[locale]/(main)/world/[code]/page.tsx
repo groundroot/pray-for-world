@@ -13,18 +13,16 @@ import {
   getMissionIndicator,
   getPersecutionIndicator,
 } from "@/lib/data-access/indicators/repository";
-import {
-  getCountryDetails,
-  getCountryGeo,
-} from "@/lib/data-access/country-details/repository";
+import { getCountryDetails } from "@/lib/data-access/country-details/repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
-import { Button } from "@/components/ui/button";
+import { Flag } from "@/components/flag";
 import {
   ReligionSection,
   MissionSection,
   PersecutionSection,
 } from "@/features/world/country-indicators";
+import { governmentLabel } from "@/features/world/government-labels";
 import { CountryMap } from "@/features/world/country-map";
 import { PrayerTopicHistory } from "@/features/world/prayer-topic-history";
 
@@ -74,194 +72,191 @@ export default async function CountryDetailPage({
 
   if (!country) notFound();
 
-  const [topics, topicHistory, religions, mission, persecution, details, geo] = await Promise.all([
+  const [topics, topicHistory, religions, mission, persecution, details] = await Promise.all([
     getPrayerTopicsByCountry(supabase, code.toUpperCase(), locale as Locale),
     getPrayerTopicHistory(supabase, code.toUpperCase(), locale as Locale),
     getCountryReligions(supabase, country.id),
     getMissionIndicator(supabase, country.id),
     getPersecutionIndicator(supabase, country.id),
     getCountryDetails(supabase, country.id, locale as Locale),
-    getCountryGeo(supabase, country.id),
   ]);
 
+  const governmentType = details?.governmentType
+    ? governmentLabel(details.governmentType, locale)
+    : null;
+
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-24">
-      {/* 국가 헤더 */}
-      <header className="mb-6">
-        <div className="flex items-center gap-4">
-          <span className="text-5xl">{country.emoji_flag}</span>
-          <div>
-            <h1 className="text-3xl font-semibold">{country.name}</h1>
-            <p className="text-muted-foreground">
-              {country.capital && (
-                <>
-                  {dict.world.capital}: {country.capital}
-                </>
-              )}
-              {country.population &&
-                ` · ${dict.world.population}: ${country.population.toLocaleString()}`}
-            </p>
-          </div>
-        </div>
-        <Link href={`/${locale}/pray/${code}`} className="mt-6 block">
-          <Button size="lg" className="w-full">
+    <main className="w-full flex-1 overflow-x-clip pb-20">
+      {/* 국가 헤더 — 밤의 위성 지도가 화면을 채우고 이름이 그 위에 놓인다 */}
+      <header className="relative mx-auto w-full max-w-[1200px] px-4 md:px-8 lg:flex lg:min-h-[600px] lg:items-center">
+        <CountryMap
+          code={country.code}
+          label={`${country.name} ${dict.country.map}`}
+          capital={country.capital}
+          className="relative -mx-[22%] lg:absolute lg:-right-32 lg:top-1/2 lg:mx-0 lg:w-[980px] lg:-translate-y-1/2"
+        />
+        <div className="relative -mt-6 lg:mt-0 lg:max-w-[440px]">
+          <Flag code={country.code} className="h-8 w-12 rounded-[3px]" />
+          <h1 className="mt-5 font-heading text-5xl font-bold leading-[1.1] md:text-6xl">
+            {country.name}
+          </h1>
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+            <HeadFact label={dict.world.capital} value={country.capital} />
+            <HeadFact
+              label={dict.world.population}
+              value={country.population?.toLocaleString(locale) ?? null}
+            />
+          </dl>
+          <Link
+            href={`/${locale}/pray/${code}`}
+            className="mt-8 inline-flex h-13 w-full items-center justify-center rounded-full bg-accent px-9 text-base font-semibold text-accent-foreground transition-colors hover:bg-[#F2C875] sm:w-auto"
+          >
             {dict.country.prayNow}
-          </Button>
-        </Link>
+          </Link>
+        </div>
       </header>
 
-      {/* 지도 */}
-      {geo && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-xl font-semibold">{dict.country.map}</h2>
-          <div className="panel overflow-hidden p-2">
-            <CountryMap geojson={geo} className="h-auto w-full" />
-          </div>
-        </section>
-      )}
-
-      {/* 기본 팩트 */}
-      <section className="mb-8">
-        <h2 className="mb-3 text-xl font-semibold">{dict.country.basicFacts}</h2>
-        <dl className="panel grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:grid-cols-3">
-          <FactItem label={dict.world.capital} value={country.capital} />
-          <FactItem
-            label={dict.world.population}
-            value={country.population ? country.population.toLocaleString() : null}
-          />
-          <FactItem
-            label={dict.country.area}
-            value={
-              country.areaKm2
-                ? `${country.areaKm2.toLocaleString(undefined, { maximumFractionDigits: 0 })} km²`
-                : null
-            }
-          />
-          <FactItem label={dict.country.timezone} value={country.timezone} />
-          <FactItem label={dict.country.currency} value={country.currencyCode} />
-          <FactItem label={dict.country.callingCode} value={country.callingCode} />
-          <FactItem label={dict.country.internetTld} value={country.internetTld} />
-          <FactItem
-            label={dict.country.driveSide}
-            value={
-              country.driveSide
-                ? country.driveSide === "left"
-                  ? dict.country.driveLeft
-                  : dict.country.driveRight
-                : null
-            }
-          />
-        </dl>
-      </section>
-
-      {/* 정치·문화·사회·경제 상세 */}
-      {details && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-xl font-semibold">{dict.country.overview}</h2>
-          <div className="flex flex-col gap-4">
-            {/* 정치 체제 및 집권 세력 성향 (보수/진보 등) */}
-            <div className="panel p-4">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold">{dict.country.government}</h3>
-                {details.politicalSpectrumLabel && (
-                  <span className="rounded-full bg-blue-500/20 px-2.5 py-0.5 text-xs font-medium text-blue-300">
-                    {details.politicalSpectrumLabel}
-                  </span>
-                )}
-              </div>
-              {details.rulingPartyName && (
-                <p className="mt-2 text-xs font-medium text-amber-300">
-                  {locale === "ko" ? "집권 세력 / 정당" : "Ruling Party / Leadership"}: {details.rulingPartyName}
-                </p>
-              )}
-              {(details.politicalNote ?? details.governmentType) && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {details.politicalNote ?? details.governmentType}
-                </p>
-              )}
-            </div>
-
-            {/* 종교의 자유 및 영적 상황 요약 */}
-            {details.religiousFreedomNote && (
-              <div className="panel border-amber-500/20 bg-amber-500/5 p-4">
-                <h3 className="text-sm font-semibold text-amber-200">
-                  {locale === "ko" ? "종교의 자유 및 영적 상황" : "Religious Freedom & Spiritual Situation"}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-amber-100/90">
-                  {details.religiousFreedomNote}
-                </p>
-              </div>
-            )}
-
-            <DetailNote title={dict.country.culture} body={details.culturalNote} />
-            <DetailNote title={dict.country.society} body={details.socialNote} />
-            <DetailNote title={dict.country.economy} body={details.economicNote} />
-            {details.sourceName && (
-              <p className="text-xs text-muted-foreground">
-                {dict.country.source}: {details.sourceName}
-                {details.referenceYear ? ` · ${details.referenceYear}` : ""}
+      <div className="mx-auto mt-14 grid w-full max-w-[1200px] gap-x-20 gap-y-16 px-4 md:px-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-16">
+          {/* 기도제목 — 이 페이지에 온 이유이므로 가장 먼저 둔다 */}
+          <section>
+            <h2 className="font-heading text-3xl font-bold">{dict.country.prayerTopics}</h2>
+            {topics.length === 0 ? (
+              // 기도제목이 없는 나라에서 "정보 없음"은 막다른 길로 읽힌다.
+              // 홈 패널과 같은 안내로 통일한다.
+              <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-white/75">
+                {dict.home.silentPrayerHint}
               </p>
+            ) : (
+              <ul className="mt-6 border-t border-white/10">
+                {topics.map((topic) => (
+                  <li key={topic.id} className="border-b border-white/10 py-6">
+                    <h3 className="flex flex-wrap items-center gap-3 font-heading text-xl font-bold leading-snug">
+                      {topic.title}
+                      {topic.is_urgent && (
+                        <span className="rounded-full bg-[#D2453F]/25 px-2.5 py-0.5 font-sans text-xs font-medium text-[#FFB4A8]">
+                          {dict.country.urgent}
+                        </span>
+                      )}
+                    </h3>
+                    {topic.body && (
+                      <p className="mt-2 max-w-[65ch] leading-relaxed text-white/75">{topic.body}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
-        </section>
-      )}
 
-      {/* 종교·선교·박해 지표 */}
-      <ReligionSection religions={religions} locale={locale} dict={dict.country} />
-      <MissionSection indicator={mission} locale={locale} dict={dict.country} />
-      <PersecutionSection
-        indicator={persecution}
-        locale={locale}
-        dict={dict.country}
-      />
+            {/* 이전 기도제목 히스토리 */}
+            <PrayerTopicHistory
+              history={topicHistory}
+              dict={{
+                prayerTopicHistory: dict.country.prayerTopicHistory,
+                validPeriod: dict.country.validPeriod,
+                noData: dict.country.noData,
+              }}
+            />
+          </section>
 
-      {/* 기도제목 */}
-      <section className="mt-8">
-        <h2 className="mb-4 text-xl font-semibold">{dict.country.prayerTopics}</h2>
-        {topics.length === 0 ? (
-          // 기도제목이 없는 166개국에서 "정보 없음"은 막다른 길로 읽힌다.
-          // 홈 패널과 같은 안내로 통일한다.
-          <p className="panel p-4 text-sm leading-relaxed text-white/60">
-            {dict.home.silentPrayerHint}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {topics.map((topic, i) => (
-              <li key={topic.id} className="panel p-4">
-                <span className="text-sm font-medium text-muted-foreground">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-1 font-medium">{topic.title}</h3>
-                {topic.body && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {topic.body}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          {/* 정치·종교·문화·사회·경제 */}
+          {details && (
+            <section>
+              <h2 className="font-heading text-3xl font-bold">{dict.country.overview}</h2>
+              <div className="mt-6 flex flex-col gap-8">
+                <div>
+                  <h3 className="flex flex-wrap items-center gap-3 text-base font-semibold">
+                    {dict.country.government}
+                    {details.politicalSpectrumLabel && (
+                      <span className="rounded-full bg-ice/15 px-2.5 py-0.5 text-xs font-medium text-ice">
+                        {details.politicalSpectrumLabel}
+                      </span>
+                    )}
+                  </h3>
+                  {(details.politicalNote ?? governmentType) && (
+                    <p className="mt-2 max-w-[65ch] leading-relaxed text-white/75">
+                      {details.politicalNote ?? governmentType}
+                    </p>
+                  )}
+                  {details.rulingPartyName && (
+                    <p className="mt-1 max-w-[65ch] leading-relaxed text-white/75">
+                      {dict.country.rulingParty}: {details.rulingPartyName}
+                    </p>
+                  )}
+                </div>
+                <DetailNote title={dict.country.religiousFreedom} body={details.religiousFreedomNote} />
+                <DetailNote title={dict.country.culture} body={details.culturalNote} />
+                <DetailNote title={dict.country.society} body={details.socialNote} />
+                <DetailNote title={dict.country.economy} body={details.economicNote} />
+              </div>
+              {details.sourceName && (
+                <p className="mt-6 text-xs text-white/60">
+                  {dict.country.source}: {details.sourceName}
+                  {details.referenceYear ? ` · ${details.referenceYear}` : ""}
+                </p>
+              )}
+            </section>
+          )}
+        </div>
 
-      {/* 이전 기도제목 히스토리 */}
-      <PrayerTopicHistory
-        history={topicHistory}
-        dict={{
-          prayerTopicHistory: dict.country.prayerTopicHistory,
-          validPeriod: dict.country.validPeriod,
-          noData: dict.country.noData,
-        }}
-      />
+        <aside className="flex flex-col gap-12">
+          {/* 종교·선교·박해 지표 */}
+          <ReligionSection religions={religions} locale={locale} dict={dict.country} />
+          <MissionSection indicator={mission} locale={locale} dict={dict.country} />
+          <PersecutionSection indicator={persecution} locale={locale} dict={dict.country} />
+
+          <section>
+            <h2 className="font-heading text-xl font-bold">{dict.country.basicFacts}</h2>
+            <dl className="mt-2 text-sm">
+              <FactItem
+                label={dict.country.area}
+                value={
+                  country.areaKm2
+                    ? `${country.areaKm2.toLocaleString(locale, { maximumFractionDigits: country.areaKm2 < 10 ? 2 : 0 })} km²`
+                    : null
+                }
+              />
+              <FactItem label={dict.country.timezone} value={country.timezone} />
+              <FactItem label={dict.country.currency} value={country.currencyCode} />
+              <FactItem label={dict.country.callingCode} value={country.callingCode} />
+              <FactItem label={dict.country.internetTld} value={country.internetTld} />
+              <FactItem
+                label={dict.country.driveSide}
+                value={
+                  country.driveSide
+                    ? country.driveSide === "left"
+                      ? dict.country.driveLeft
+                      : dict.country.driveRight
+                    : null
+                }
+              />
+            </dl>
+          </section>
+        </aside>
+      </div>
+
+      <p className="mx-auto mt-16 w-full max-w-[1200px] px-4 text-xs text-white/60 md:px-8">
+        {dict.home.imageCredit}
+      </p>
     </main>
+  );
+}
+
+function HeadFact({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div>
+      <dt className="text-sm text-white/65">{label}</dt>
+      <dd className="mt-0.5 text-lg font-medium tabular-nums text-white">{value}</dd>
+    </div>
   );
 }
 
 function FactItem({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div>
-      <dt className="panel-label">{label}</dt>
-      <dd className="panel-value mt-0.5 font-medium text-white">{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.07] py-2.5 last:border-0">
+      <dt className="text-white/65">{label}</dt>
+      <dd className="text-right font-medium tabular-nums text-white">{value}</dd>
     </div>
   );
 }
@@ -269,9 +264,9 @@ function FactItem({ label, value }: { label: string; value: string | null }) {
 function DetailNote({ title, body }: { title: string; body: string | null }) {
   if (!body) return null;
   return (
-    <div className="panel p-4">
-      <h3 className="mb-1 text-sm font-semibold">{title}</h3>
-      <p className="text-sm text-muted-foreground">{body}</p>
+    <div>
+      <h3 className="text-base font-semibold">{title}</h3>
+      <p className="mt-2 max-w-[65ch] leading-relaxed text-white/75">{body}</p>
     </div>
   );
 }

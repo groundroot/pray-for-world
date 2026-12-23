@@ -8,10 +8,13 @@ import { LOCALES } from "@/lib/i18n/config";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const requestedNext = searchParams.get("next") ?? "/world";
+  // 로그인을 시작한 언어로 돌려보낸다
+  const locale = LOCALES.find((l) => request.nextUrl.pathname.startsWith(`/${l}`)) ?? "ko";
+  const home = `/${locale}/world`;
+  const requestedNext = searchParams.get("next") ?? home;
   const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//")
     ? requestedNext
-    : "/world";
+    : home;
 
   if (code) {
     const response = NextResponse.redirect(`${origin}${next}`);
@@ -25,7 +28,11 @@ export async function GET(request: NextRequest) {
           },
           setAll(cookiesToSet) {
             cookiesToSet.forEach(({ name, value, options }) => {
-              response.cookies.set(name, value, options);
+              response.cookies.set(name, value, {
+                ...options,
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+              });
             });
           },
         },
@@ -38,6 +45,5 @@ export async function GET(request: NextRequest) {
   }
 
   // 실패 시 로케일 홈으로
-  const locale = LOCALES.find((l) => request.nextUrl.pathname.startsWith(`/${l}`));
-  return NextResponse.redirect(`${origin}/${locale ?? "ko"}`);
+  return NextResponse.redirect(`${origin}/${locale}`);
 }
