@@ -1,0 +1,19 @@
+{
+  "name": "pray-for-world-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iOS 앱 껍데기. 화면은 배포된 웹 사이트를 불러온다.",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
