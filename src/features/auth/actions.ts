@@ -2,9 +2,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { deleteOwnAccount } from "@/lib/data-access/account/repository";
+import { SESSION_MARKER } from "@/lib/session-marker";
 import type { Locale } from "@/lib/i18n";
 
 const emailSchema = z.string().email().trim();
@@ -73,5 +75,43 @@ export async function signInWithOAuth(
 export async function signOut(locale: Locale): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  (await cookies()).delete(SESSION_MARKER);
   redirect(`/${locale}`);
+}
+
+/**
+ * iOS 앱용 OAuth 주소. Google은 앱 안의 웹뷰 로그인을 막으므로 앱이 이 주소를 시스템 브라우저로 열고,
+ * 앱 주소(prayforworld://)로 돌아온 code를 웹뷰의 콜백에 넘긴다. 검증값(PKCE)은 웹뷰 쿠키에 남는다.
+ */
+export async function getNativeOAuthUrl(
+  provider: "google" | "apple"
+): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: "prayforworld://auth-callback", skipBrowserRedirect: true },
+  });
+  return error ? null : data.url;
+}
+
+/** 계정과 기도 기록을 영구 삭제하고 완료 안내로 이동한다. */
+export async function deleteAccount(
+  locale: Locale,
+  _prevState: { error: boolean }
+): Promise<{ error: boolean }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/${locale}/account`);
+
+  try {
+    await deleteOwnAccount(supabase);
+  } catch {
+    return { error: true };
+  }
+  // 계정이 사라졌으므로 서버 로그아웃 대신 이 기기의 세션만 지운다
+  await supabase.auth.signOut({ scope: "local" });
+  (await cookies()).delete(SESSION_MARKER);
+  redirect(`/${locale}/account?deleted=1`);
 }

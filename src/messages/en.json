@@ -8,7 +8,8 @@
     "pray": "Pray",
     "dashboard": "My Prayer",
     "login": "Log in",
-    "logout": "Log out"
+    "logout": "Log out",
+    "home": "Home"
   },
   "home": {
     "hero": "Pray for\nthe World",
@@ -67,7 +68,14 @@
       "war": "War",
       "persecution": "Persecution",
       "other": "Other"
-    }
+    },
+    "greeting": "Hello",
+    "leadToday": "Hold one nation in your heart today.",
+    "leadConnect": "Your prayer connects the world.",
+    "begin": "Start praying",
+    "explore": "Explore the globe",
+    "closing": "Every nation, every language, every day",
+    "imageCredit": "Night satellite imagery: NASA Earth Observatory"
   },
   "login": {
     "title": "Welcome to Pray for World",
@@ -78,7 +86,9 @@
     "emailPlaceholder": "Email address",
     "sendMagicLink": "Send magic link",
     "magicLinkSent": "Check your email for the login link.",
-    "error": "Login failed. Please try again."
+    "error": "Login failed. Please try again.",
+    "emailLabel": "Email",
+    "or": "or"
   },
   "world": {
     "title": "World",
@@ -88,7 +98,27 @@
     "region": "Region",
     "population": "Population",
     "capital": "Capital",
-    "all": "All"
+    "all": "All",
+    "globe": {
+      "open": "Explore the globe",
+      "close": "Close globe",
+      "hint": "World globe",
+      "fallback": "The globe data could not be loaded. Use the country list below.",
+      "loading": "Loading the globe…",
+      "selectHint": "Select a country to open its detail page.",
+      "retry": "Try again"
+    },
+    "summary": "Prayer topics are ready for {topics} of {count} countries.",
+    "hasTopics": "Has prayer topics",
+    "noResults": "No country matches “{query}”. Check the country or capital name.",
+    "clearSearch": "Clear search",
+    "regions": {
+      "Asia": "Asia",
+      "Africa": "Africa",
+      "Europe": "Europe",
+      "Americas": "Americas",
+      "Oceania": "Oceania"
+    }
   },
   "country": {
     "religion": "Religion",
@@ -115,7 +145,11 @@
     "society": "Society",
     "economy": "Economy",
     "prayerTopicHistory": "Previous Prayer Topics",
-    "validPeriod": "Period"
+    "validPeriod": "Period",
+    "rulingParty": "Ruling party / leadership",
+    "religiousFreedom": "Religious freedom and spiritual situation",
+    "urgent": "Urgent",
+    "otherReligion": "Other / not reported"
   },
   "prayer": {
     "prayFor": "Praying for",
@@ -129,7 +163,10 @@
     "saveFailed": "Failed to save. Please try again.",
     "retry": "Retry",
     "continue": "Go to Dashboard",
-    "elapsed": "Prayer time"
+    "elapsed": "Prayer time",
+    "forNation": "Praying for this nation",
+    "modeLabel": "Prayer mode",
+    "noTopics": "No prayer topics yet. Please pray quietly for this nation."
   },
   "dashboard": {
     "title": "My Prayer",
@@ -141,7 +178,8 @@
     "noSessions": "No prayer records yet. Start your first prayer.",
     "hours": "h",
     "minutes": "m",
-    "seconds": "s"
+    "seconds": "s",
+    "prayedMap": "Nations you have prayed for"
   },
   "common": {
     "loading": "Loading...",
@@ -149,7 +187,9 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "back": "Back",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "notFoundHint": "The address may have changed, or this page is not published yet.",
+    "toWorld": "Go to the world map"
   },
   "admin": {
     "contentTitle": "Content Review",
@@ -158,5 +198,31 @@
     "countryMaps": "Country Maps",
     "nothingToReview": "Nothing to review",
     "publish": "Publish"
+  },
+  "legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "support": "Help and Contact",
+    "account": "Account",
+    "contact": "Operator and contact",
+    "operator": "Operator",
+    "email": "Email",
+    "effective": "Effective date",
+    "pending": "Published before launch"
+  },
+  "account": {
+    "title": "Account",
+    "signedInAs": "Signed in as",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Deleting your account immediately erases your account, profile and entire prayer history. This cannot be undone.",
+    "deleteKept": "Records with only a country, mode and duration remain in the worldwide prayer totals. They cannot be traced to anyone.",
+    "appleNote": "If you signed in with Apple, also remove Pray for World under Sign in with Apple in your Apple Account settings on your iPhone.",
+    "signInFirst": "Sign in to delete your account",
+    "delete": "Delete account",
+    "confirmQuestion": "Delete your account and all prayer history?",
+    "confirmDelete": "Delete permanently",
+    "deleting": "Deleting",
+    "deleteFailed": "We could not delete your account. Please try again shortly.",
+    "deleted": "Your account and prayer history have been deleted. Thank you for praying with us."
   }
 }

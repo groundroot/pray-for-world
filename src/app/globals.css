@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-display), var(--font-body), serif;
+  --color-ice: #A9CBE8;           /* 지도·데이터의 차가운 빛. 금색은 기도 행동에만 쓴다 */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -124,13 +124,83 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* 한글은 어절 단위로 줄을 바꾼다 — "환영합/니다"처럼 단어가 쪼개지지 않게 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   html {
     @apply font-sans;
+    scrollbar-color: #24405A transparent;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: rgba(232, 182, 90, 0.32);
+    color: #fff;
+  }
+  :where(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  input {
+    caret-color: var(--accent);
   }
 }
 
 @layer components {
+  /* 국가 지도 — 네 가장자리가 밤하늘로 스며든다 */
+  .map-fade {
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent),
+      linear-gradient(180deg, transparent, #000 16%, #000 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* 첫 화면 등장 — 한 번만, 글과 버튼이 함께 떠오른다 */
+  .rise {
+    animation: rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(6px);
+    }
+  }
+
+  /* 스크롤에 맞춰 밤이 새벽으로 바뀐다. 지원하지 않는 브라우저에서는 새벽 상태로 보인다 */
+  @supports (animation-timeline: view()) {
+    .dawn-on-scroll {
+      animation: dawn linear both;
+      animation-timeline: view();
+      animation-range: entry 35% cover 62%;
+    }
+    @keyframes dawn {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .dawn-on-scroll {
+      animation: none;
+    }
+  }
+
+  /* 기도하는 동안에는 화면에 기도만 남긴다 */
+  body:has([data-praying="true"]) .app-chrome {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .app-chrome {
+    transition: opacity 600ms ease, visibility 600ms;
+  }
+
   /* 대시보드 글래스 패널.
      지구본의 시각 문법을 그대로 쓴다 — 위쪽 모서리에 빛이 걸리고 아래로 갈수록 밤에 잠긴다.
      흰색 오버레이(bg-white/5)는 지구본 위에서 회색 상자로 보여 폐기했다. */

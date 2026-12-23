@@ -7,6 +7,7 @@ import type {
 } from "@/lib/data-access/indicators/repository";
 
 type Dict = {
+  otherReligion: string;
   religion: string;
   mission: string;
   persecution: string;
@@ -44,15 +45,72 @@ const LEVEL_LABELS: Record<string, { ko: string; en: string }> = {
   none: { ko: "없음", en: "None" },
 };
 
-// 박해 레벨 색상 배지 (worldmonitor CII 색상 스케일 참고 — 위험도 그라데이션)
-const LEVEL_BADGE: Record<string, { bg: string; text: string; dot: string }> = {
-  extreme: { bg: "bg-red-950/50", text: "text-red-300", dot: "bg-red-500" },
-  very_high: { bg: "bg-orange-950/50", text: "text-orange-300", dot: "bg-orange-500" },
-  high: { bg: "bg-amber-950/50", text: "text-amber-300", dot: "bg-amber-500" },
-  moderate: { bg: "bg-yellow-950/40", text: "text-yellow-200", dot: "bg-yellow-400" },
-  low: { bg: "bg-emerald-950/40", text: "text-emerald-300", dot: "bg-emerald-400" },
-  none: { bg: "bg-slate-800/50", text: "text-slate-300", dot: "bg-slate-400" },
+// 교파·종파 → 상위 종교. 상위 비율에 이미 포함된 값이라 합산하면 안 된다.
+const PARENT: Record<string, string> = {
+  protestant: "christianity",
+  catholic: "christianity",
+  orthodox: "christianity",
+  anglican: "christianity",
+  sunni_islam: "islam",
+  shia_islam: "islam",
+  theravada_buddhism: "buddhism",
+  mahayana_buddhism: "buddhism",
+  tibetan_buddhism: "buddhism",
 };
+
+const BIBLE_LABELS: Record<string, { ko: string; en: string }> = {
+  full: { ko: "성경 전체 번역", en: "Full Bible" },
+  partial: { ko: "일부 번역", en: "Partial" },
+  none: { ko: "번역 없음", en: "None" },
+};
+
+const ACCESS_LABELS: Record<string, { ko: string; en: string }> = {
+  open: { ko: "가능", en: "Open" },
+  restricted: { ko: "제한적", en: "Restricted" },
+  closed: { ko: "불가", en: "Closed" },
+};
+
+// 5단계 눈금 — 색만이 아니라 채워진 칸 수와 글자로도 읽힌다
+const LEVEL_STEPS = ["low", "moderate", "high", "very_high", "extreme"];
+const STEP_COLORS = ["bg-[#7FA3BE]", "bg-[#D9B36C]", "bg-[#E0914E]", "bg-[#DB6B45]", "bg-[#D2453F]"];
+
+const pick = (
+  labels: Record<string, { ko: string; en: string }>,
+  value: string,
+  locale: string
+) => labels[value]?.[locale as "ko" | "en"] ?? value;
+
+function Source({
+  dict,
+  name,
+  year,
+  updatedAt,
+}: {
+  dict: Dict;
+  name: string | null;
+  year: number | null;
+  updatedAt?: string | null;
+}) {
+  if (!name && !year) return null;
+  return (
+    <p className="mt-4 text-xs leading-relaxed text-white/60">
+      {dict.source}: {name ?? "-"}
+      {year && !name?.includes(String(year)) && ` · ${year}`}
+      {updatedAt && ` · ${dict.updated} ${updatedAt.slice(0, 10)}`}
+    </p>
+  );
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-white/[0.07] py-2.5 last:border-0">
+      <dt className="text-white/65">{label}</dt>
+      <dd className="text-right font-medium tabular-nums text-white">{value}</dd>
+    </div>
+  );
+}
+
+const heading = "font-heading text-xl font-bold";
 
 export function ReligionSection({
   religions,
@@ -64,24 +122,65 @@ export function ReligionSection({
   dict: Dict;
 }) {
   if (religions.length === 0) return null;
+
+  const codes = new Set(religions.map((r) => r.code));
+  const bySize = (a: ReligionShare, b: ReligionShare) => (b.percentage ?? 0) - (a.percentage ?? 0);
+  const isChild = (r: ReligionShare) => codes.has(PARENT[r.code]);
+  const roots = religions.filter((r) => !isChild(r)).sort(bySize);
+  const rest = 100 - roots.reduce((sum, r) => sum + (r.percentage ?? 0), 0);
+  const label = (code: string) =>
+    CATEGORY_LABELS[code]?.[locale as "ko" | "en"] ?? code;
+
   return (
-    <section className="mt-8">
-      <h2 className="mb-4 text-xl font-semibold">{dict.religion}</h2>
-      <ul className="flex flex-col gap-2">
-        {religions.map((r) => {
-          const label = CATEGORY_LABELS[r.code]?.[locale as "ko" | "en"] ?? r.code;
-          return (
-            <li
-              key={r.code}
-              className="flex items-center justify-between rounded-lg border bg-card p-3"
-            >
-              <span>{label}</span>
-              <span className="font-medium">{r.percentage}%</span>
-            </li>
-          );
-        })}
+    <section>
+      <h2 className={heading}>{dict.religion}</h2>
+      <ul className="mt-4 flex flex-col gap-4 text-sm">
+        {roots.map((root) => (
+          <li key={root.code}>
+            <ShareBar label={label(root.code)} value={root.percentage} />
+            {religions
+              .filter((r) => isChild(r) && PARENT[r.code] === root.code)
+              .sort(bySize)
+              .map((child) => (
+                <div key={child.code} className="mt-2.5 pl-4">
+                  <ShareBar label={label(child.code)} value={child.percentage} nested />
+                </div>
+              ))}
+          </li>
+        ))}
+        {rest >= 1 && (
+          <li className="flex justify-between text-white/60">
+            <span>{dict.otherReligion}</span>
+            <span className="tabular-nums">{Number(rest.toFixed(1))}%</span>
+          </li>
+        )}
       </ul>
     </section>
+  );
+}
+
+function ShareBar({
+  label,
+  value,
+  nested = false,
+}: {
+  label: string;
+  value: number | null;
+  nested?: boolean;
+}) {
+  return (
+    <>
+      <div className={`flex justify-between gap-4 ${nested ? "text-white/70" : "text-white"}`}>
+        <span>{label}</span>
+        <span className="font-medium tabular-nums">{value ?? "-"}%</span>
+      </div>
+      <div className={`mt-1.5 rounded-full bg-white/[0.07] ${nested ? "h-[3px]" : "h-1.5"}`} aria-hidden="true">
+        <div
+          className={`h-full rounded-full ${nested ? "bg-ice/55" : "bg-ice"}`}
+          style={{ width: `${Math.min(100, value ?? 0)}%` }}
+        />
+      </div>
+    </>
   );
 }
 
@@ -91,56 +190,38 @@ export function MissionSection({
   dict,
 }: {
   indicator: MissionIndicator | null;
-  locale?: string;
+  locale: string;
   dict: Dict;
 }) {
   if (!indicator) return null;
   const isKo = locale === "ko";
   return (
-    <section className="mt-8">
-      <h2 className="mb-4 text-xl font-semibold">{dict.mission}</h2>
-      <div className="rounded-lg border bg-card p-4">
-        <ul className="flex flex-col gap-2 text-sm">
-          {indicator.unreached_people_groups != null && (
-            <li className="flex justify-between">
-              <span className="text-muted-foreground">
-                {isKo ? "미전도 종족" : "Unreached groups"}
-              </span>
-              <span>{indicator.unreached_people_groups}</span>
-            </li>
-          )}
-          {indicator.evangelized_percent != null && (
-            <li className="flex justify-between">
-              <span className="text-muted-foreground">
-                {isKo ? "복음화율" : "Evangelized"}
-              </span>
-              <span>{indicator.evangelized_percent}%</span>
-            </li>
-          )}
-          {indicator.bible_translation_status && (
-            <li className="flex justify-between">
-              <span className="text-muted-foreground">
-                {isKo ? "성경 번역 현황" : "Bible translation"}
-              </span>
-              <span>{indicator.bible_translation_status}</span>
-            </li>
-          )}
-          {indicator.missionary_access && (
-            <li className="flex justify-between">
-              <span className="text-muted-foreground">
-                {isKo ? "선교사 입국/활동" : "Missionary access"}
-              </span>
-              <span>{indicator.missionary_access}</span>
-            </li>
-          )}
-        </ul>
-        {(indicator.source_name || indicator.reference_year) && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {dict.source}: {indicator.source_name ?? "-"}
-            {indicator.reference_year && ` · ${indicator.reference_year}`}
-          </p>
+    <section>
+      <h2 className={heading}>{dict.mission}</h2>
+      <dl className="mt-2 text-sm">
+        {indicator.unreached_people_groups != null && (
+          <Row
+            label={isKo ? "미전도 종족" : "Unreached groups"}
+            value={indicator.unreached_people_groups.toLocaleString(locale)}
+          />
         )}
-      </div>
+        {indicator.evangelized_percent != null && (
+          <Row label={isKo ? "복음화율" : "Evangelized"} value={`${indicator.evangelized_percent}%`} />
+        )}
+        {indicator.bible_translation_status && (
+          <Row
+            label={isKo ? "성경 번역 현황" : "Bible translation"}
+            value={pick(BIBLE_LABELS, indicator.bible_translation_status, locale)}
+          />
+        )}
+        {indicator.missionary_access && (
+          <Row
+            label={isKo ? "선교사 입국/활동" : "Missionary access"}
+            value={pick(ACCESS_LABELS, indicator.missionary_access, locale)}
+          />
+        )}
+      </dl>
+      <Source dict={dict} name={indicator.source_name} year={indicator.reference_year} />
     </section>
   );
 }
@@ -156,57 +237,57 @@ export function PersecutionSection({
 }) {
   if (!indicator) return null;
   const isKo = locale === "ko";
-  const levelLabel = (v: string | null) =>
-    (v && LEVEL_LABELS[v]?.[locale as "ko" | "en"]) ?? v ?? "-";
 
   return (
-    <section className="mt-8">
-      <h2 className="mb-4 text-xl font-semibold">{dict.persecution}</h2>
-      <div className="rounded-lg border bg-card p-4">
-        {indicator.wwl_level && (
-          <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              <span
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${LEVEL_BADGE[indicator.wwl_level]?.bg ?? "bg-slate-800/50"} ${LEVEL_BADGE[indicator.wwl_level]?.text ?? "text-slate-300"}`}
-              >
-                {levelLabel(indicator.wwl_level)}
-              </span>
-              <span
-                className={`h-2 w-2 rounded-full ${LEVEL_BADGE[indicator.wwl_level]?.dot ?? "bg-slate-400"}`}
-              />
-            </span>
-            {indicator.wwl_rank != null && (
-              <span className="text-sm text-muted-foreground">
-                {isKo ? `세계 박해 순위(WWL) #${indicator.wwl_rank}` : `WWL Rank #${indicator.wwl_rank}`}
-              </span>
-            )}
-          </div>
-        )}
-        <ul className="flex flex-col gap-2 text-sm">
-          {indicator.government_restrictions && (
-            <li className="flex justify-between">
-              <span className="text-muted-foreground">
-                {isKo ? "정부 규제" : "Government"}
-              </span>
-              <span>{levelLabel(indicator.government_restrictions)}</span>
-            </li>
-          )}
-          {indicator.social_hostilities && (
-            <li className="flex justify-between">
-              <span className="text-muted-foreground">
-                {isKo ? "사회적 적대감" : "Social"}
-              </span>
-              <span>{levelLabel(indicator.social_hostilities)}</span>
-            </li>
-          )}
-        </ul>
-        {(indicator.source_name || indicator.reference_year) && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {dict.source}: {indicator.source_name ?? "-"}
-            {indicator.reference_year && ` · ${indicator.reference_year}`}
-          </p>
-        )}
-      </div>
+    <section>
+      <h2 className={heading}>{dict.persecution}</h2>
+      <dl className="mt-4 flex flex-col gap-4 text-sm">
+        <Meter
+          label={isKo ? "세계 박해 지수(WWL)" : "World Watch List"}
+          note={indicator.wwl_rank != null ? `#${indicator.wwl_rank}` : null}
+          level={indicator.wwl_level}
+          locale={locale}
+        />
+        <Meter label={isKo ? "정부 규제" : "Government"} level={indicator.government_restrictions} locale={locale} />
+        <Meter label={isKo ? "사회적 적대감" : "Social"} level={indicator.social_hostilities} locale={locale} />
+      </dl>
+      <Source
+        dict={dict}
+        name={indicator.source_name}
+        year={indicator.reference_year}
+        updatedAt={indicator.updated_at}
+      />
     </section>
+  );
+}
+
+function Meter({
+  label,
+  note,
+  level,
+  locale,
+}: {
+  label: string;
+  note?: string | null;
+  level: string | null;
+  locale: string;
+}) {
+  if (!level) return null;
+  const step = LEVEL_STEPS.indexOf(level);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-4">
+        <dt className="text-white/65">
+          {label}
+          {note && <span className="ml-2 tabular-nums text-white/85">{note}</span>}
+        </dt>
+        <dd className="font-medium text-white">{pick(LEVEL_LABELS, level, locale)}</dd>
+      </div>
+      <div className="mt-2 grid grid-cols-5 gap-1" aria-hidden="true">
+        {LEVEL_STEPS.map((name, i) => (
+          <span key={name} className={`h-1.5 rounded-full ${i <= step ? STEP_COLORS[step] : "bg-white/[0.08]"}`} />
+        ))}
+      </div>
+    </div>
   );
 }

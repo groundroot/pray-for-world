@@ -8,7 +8,8 @@
     "pray": "기도",
     "dashboard": "내 기도",
     "login": "로그인",
-    "logout": "로그아웃"
+    "logout": "로그아웃",
+    "home": "홈"
   },
   "home": {
     "hero": "세계를 위해\n기도하세요",
@@ -67,7 +68,14 @@
       "war": "전쟁",
       "persecution": "박해",
       "other": "기타"
-    }
+    },
+    "greeting": "안녕하세요",
+    "leadToday": "오늘, 한 나라를 마음에 품어보세요.",
+    "leadConnect": "당신의 기도가 세계를 잇습니다.",
+    "begin": "기도 시작하기",
+    "explore": "지구본 둘러보기",
+    "closing": "모든 나라, 모든 언어, 모든 날",
+    "imageCredit": "야간 위성 영상: NASA Earth Observatory"
   },
   "login": {
     "title": "Pray for World에 오신 것을 환영합니다",
@@ -78,7 +86,9 @@
     "emailPlaceholder": "이메일 주소",
     "sendMagicLink": "매직 링크 보내기",
     "magicLinkSent": "이메일을 확인해주세요. 로그인 링크를 보냈습니다.",
-    "error": "로그인에 실패했습니다. 다시 시도해주세요."
+    "error": "로그인에 실패했습니다. 다시 시도해주세요.",
+    "emailLabel": "이메일",
+    "or": "또는"
   },
   "world": {
     "title": "세계",
@@ -88,7 +98,27 @@
     "region": "지역",
     "population": "인구",
     "capital": "수도",
-    "all": "전체"
+    "all": "전체",
+    "globe": {
+      "open": "지구본으로 보기",
+      "close": "지구본 닫기",
+      "hint": "세계 지구본",
+      "fallback": "지구본 데이터를 불러오지 못했습니다. 아래 국가 목록을 이용해 주세요.",
+      "loading": "지구본을 불러오는 중…",
+      "selectHint": "국가를 선택하면 상세 페이지로 이동합니다.",
+      "retry": "다시 시도"
+    },
+    "summary": "{count}개 나라 가운데 {topics}개 나라에 기도제목이 준비되어 있습니다.",
+    "hasTopics": "기도제목 있음",
+    "noResults": "“{query}”와 일치하는 나라가 없습니다. 나라 이름이나 수도 이름을 확인해 주세요.",
+    "clearSearch": "검색 지우기",
+    "regions": {
+      "Asia": "아시아",
+      "Africa": "아프리카",
+      "Europe": "유럽",
+      "Americas": "아메리카",
+      "Oceania": "오세아니아"
+    }
   },
   "country": {
     "religion": "종교",
@@ -115,7 +145,11 @@
     "society": "사회",
     "economy": "경제",
     "prayerTopicHistory": "이전 기도제목",
-    "validPeriod": "기간"
+    "validPeriod": "기간",
+    "rulingParty": "집권 세력 / 정당",
+    "religiousFreedom": "종교의 자유 및 영적 상황",
+    "urgent": "긴급",
+    "otherReligion": "기타·미집계"
   },
   "prayer": {
     "prayFor": "를 위해 기도합니다",
@@ -129,7 +163,10 @@
     "saveFailed": "저장에 실패했습니다. 다시 시도해주세요.",
     "retry": "다시 시도",
     "continue": "대시보드로",
-    "elapsed": "기도 시간"
+    "elapsed": "기도 시간",
+    "forNation": "이 나라를 위해 기도합니다",
+    "modeLabel": "기도 방식",
+    "noTopics": "아직 등록된 기도제목이 없습니다. 이 나라를 위해 조용히 기도해 주세요."
   },
   "dashboard": {
     "title": "내 기도",
@@ -141,7 +178,8 @@
     "noSessions": "아직 기도 기록이 없습니다. 첫 기도를 시작해보세요.",
     "hours": "시간",
     "minutes": "분",
-    "seconds": "초"
+    "seconds": "초",
+    "prayedMap": "내가 기도한 나라"
   },
   "common": {
     "loading": "불러오는 중...",
@@ -149,7 +187,9 @@
     "cancel": "취소",
     "confirm": "확인",
     "back": "뒤로",
-    "notFound": "페이지를 찾을 수 없습니다"
+    "notFound": "페이지를 찾을 수 없습니다",
+    "notFoundHint": "주소가 바뀌었거나 아직 공개되지 않은 페이지입니다.",
+    "toWorld": "세계 지도로 가기"
   },
   "admin": {
     "contentTitle": "콘텐츠 검토",
@@ -158,5 +198,31 @@
     "countryMaps": "국가 지도",
     "nothingToReview": "검토할 항목이 없습니다",
     "publish": "게시"
+  },
+  "legal": {
+    "privacy": "개인정보처리방침",
+    "terms": "이용약관",
+    "support": "도움말과 문의",
+    "account": "내 계정",
+    "contact": "운영자와 문의처",
+    "operator": "운영자",
+    "email": "이메일",
+    "effective": "시행일",
+    "pending": "출시 전에 공개합니다"
+  },
+  "account": {
+    "title": "내 계정",
+    "signedInAs": "로그인한 계정:",
+    "deleteTitle": "계정 삭제",
+    "deleteBody": "계정을 삭제하면 계정, 프로필, 모든 기도 기록이 바로 지워집니다. 되돌릴 수 없습니다.",
+    "deleteKept": "나라, 방식, 시간만 담긴 이름 없는 기록은 전 세계 기도 현황에 남습니다. 이 기록은 누구의 것인지 알 수 없습니다.",
+    "appleNote": "Apple로 로그인했다면 삭제한 뒤 iPhone 설정의 Apple 계정에서 Apple로 로그인 항목도 해제해 주세요.",
+    "signInFirst": "로그인하고 계정 삭제하기",
+    "delete": "계정 삭제",
+    "confirmQuestion": "정말 계정과 모든 기도 기록을 삭제할까요?",
+    "confirmDelete": "영구 삭제",
+    "deleting": "삭제하는 중",
+    "deleteFailed": "계정을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "deleted": "계정과 기도 기록을 삭제했습니다. 함께 기도해 주셔서 고맙습니다."
   }
 }

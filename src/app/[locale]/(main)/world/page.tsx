@@ -1,10 +1,11 @@
 // /[locale]/world — Country List (Server Component, SSG + ISR)
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCountries } from "@/lib/data-access/countries/repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n";
+import { getCountryCodesWithTopics } from "@/lib/data-access/prayer-topics/repository";
+import { WorldExplorer } from "@/features/world/world-explorer";
 
 export const dynamic = "force-static";
 // 국가 정보 반영 주기 (분기 갱신) — 하루 단위 재검증
@@ -28,28 +29,32 @@ export default async function WorldPage({
   const { locale } = await params;
   const dict = await getDictionary(locale as Locale);
   const supabase = await createClient();
-  const countries = await getCountries(supabase, { locale: locale as Locale });
+  const [countries, topicCodes] = await Promise.all([
+    getCountries(supabase, { locale: locale as Locale }),
+    getCountryCodesWithTopics(supabase),
+  ]);
+  const collator = new Intl.Collator(locale);
+  countries.sort((a, b) => collator.compare(a.name, b.name));
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold">{dict.world.title}</h1>
-        <p className="text-muted-foreground">{dict.world.subtitle}</p>
+    <main className="w-full flex-1 pb-16">
+      <header className="mx-auto w-full max-w-[1200px] px-4 pb-4 pt-8 md:px-8 md:pt-12">
+        <h1 className="font-heading text-4xl font-bold leading-tight md:text-5xl">
+          {dict.world.subtitle}
+        </h1>
+        <p className="mt-3 text-white/70">
+          {dict.world.summary
+            .replace("{count}", String(countries.length))
+            .replace("{topics}", String(topicCodes.length))}
+        </p>
       </header>
 
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {countries.map((country) => (
-          <li key={country.code}>
-            <Link
-              href={`/${locale}/world/${country.code.toLowerCase()}`}
-              className="panel flex items-center gap-3 p-3 transition-colors hover:border-white/20"
-            >
-              <span className="text-2xl">{country.emoji_flag}</span>
-              <span className="font-medium text-white">{country.name}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <WorldExplorer
+        locale={locale}
+        countries={countries}
+        topicCodes={topicCodes}
+        dict={dict.world}
+      />
     </main>
   );
 }

@@ -114,3 +114,18 @@ export async function getPrayerTopicHistory(
     };
   });
 }
+
+/** 현재 기도제목이 게시된 국가 코드 (중복 없음) */
+export async function getCountryCodesWithTopics(
+  supabase: SupabaseClient
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("prayer_topics")
+    .select("countries!inner(code)")
+    .eq("status", "published")
+    .is("valid_until", null);
+
+  if (error) throw new Error("Failed to load prayer topic countries");
+  const rows = (data ?? []) as unknown as { countries: { code: string } }[];
+  return [...new Set(rows.map((row) => row.countries.code))];
+}

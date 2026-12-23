@@ -46,3 +46,12 @@ supabase/.branches/
 
 # commandcode session/config
 .commandcode/
+
+# store apps (mobile/)
+/mobile/node_modules
+/mobile/android/*
+!/mobile/android/twa-manifest.json
+*.keystore
+*.jks
+*.p8
+*.mobileprovision

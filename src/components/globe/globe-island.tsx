@@ -13,6 +13,8 @@ import { createDayNightMaterial } from "./day-night-material";
 import { sunSubPoint, moonSubPoint, toDirection } from "./celestial";
 import { createMoon } from "./moon";
 import { createPrayerFlow } from "./prayer-flow";
+import { createAdminLines } from "./admin-lines";
+import { createCityPoints } from "./city-points";
 import type { DisasterEvent } from "@/lib/data-access/disasters/gdacs";
 
 // SSR 불가 — 클라이언트에서만 로드 (three.js 포함)
@@ -25,15 +27,23 @@ const Globe = dynamic(() => import("react-globe.gl"), {
   ),
 });
 
-type CountryFeature = {
+export type CountryFeature = {
   type: "Feature";
   properties: {
     ISO_A2?: string;
+    ISO_A2_EH?: string;
     ADMIN?: string;
     NAME?: string;
   };
   geometry: unknown;
 };
+
+/**
+ * ISO2 코드. Natural Earth는 프랑스·노르웨이의 ISO_A2를 "-99"로 비워 두고
+ * 실제 코드는 ISO_A2_EH에 넣는다. 코드가 없는 지역은 null.
+ */
+const isoCode = ({ properties: p }: CountryFeature) =>
+  [p.ISO_A2, p.ISO_A2_EH].find((code) => code && code !== "-99") ?? null;
 
 const WIRE = GLOBE_CONFIG.wire;
 
@@ -62,23 +72,6 @@ const STAR_SETS: ParticleSet[] = (() => {
 
   return [{ list, size, color }];
 })();
-
-/** 도시 → 인구 구간별 파티클 세트 */
-function buildCitySets(cities: City[]): ParticleSet[] {
-  const { enabled, altitude, tiers } = GLOBE_CONFIG.cities;
-  if (!enabled || cities.length === 0) return [];
-
-  return tiers.map((tier, i) => {
-    const upper = i === 0 ? Infinity : tiers[i - 1].minPop;
-    return {
-      size: tier.size,
-      color: tier.color,
-      list: cities
-        .filter((c) => c.p >= tier.minPop && c.p < upper)
-        .map((c) => ({ lat: c.y, lng: c.x, alt: altitude })),
-    };
-  });
-}
 
 /** public/data/cities.json 한 행 (n=이름, y=위도, x=경도, p=인구, c=ISO2, cap=수도) */
 export type City = { n: string; y: number; x: number; p: number; c: string | null; cap?: 1 };
@@ -166,10 +159,6 @@ const polygonAltitude = () => GLOBE_CONFIG.polygons.altitude;
 const polygonCapColor = () => GLOBE_CONFIG.polygons.color;
 const polygonSideColor = () => GLOBE_CONFIG.polygons.sideColor;
 const polygonStrokeColor = () => GLOBE_CONFIG.polygons.strokeColor;
-const polygonLabel = (d: object) => {
-  const props = (d as CountryFeature).properties;
-  return `<b>${props.NAME ?? props.ADMIN ?? ""}</b>`;
-};
 
 const pointLat = (d: object) => (d as DisasterEvent).lat;
 const pointLng = (d: object) => (d as DisasterEvent).lng;
@@ -235,6 +224,7 @@ const htmlElement = (d: object) => {
 export function GlobeIsland({
   countries,
   activeCodes,
+  names,
   locale,
   hint,
   className,
@@ -247,6 +237,8 @@ export function GlobeIsland({
 }: {
   countries: CountryFeature[];
   activeCodes: Set<string>;
+  /** 로케일별 국가 이름 (ISO2 → 이름). 없으면 지도 자료의 영어 이름을 쓴다. */
+  names?: ReadonlyMap<string, string>;
   locale: string;
   hint: string;
   className?: string;
@@ -316,7 +308,10 @@ export function GlobeIsland({
 
     // DPR 상한 — three-render-objects가 Math.min(2, dpr)로 고정하므로 여기서 다시 낮춘다.
     // renderer와 composer 양쪽에 걸어야 후처리 렌더타깃도 같이 줄어든다.
-    const dpr = Math.min(GLOBE_CONFIG.dprCap, window.devicePixelRatio);
+    // 모바일은 픽셀 수와 VRAM 압박이 커서 1x를 상한으로 둔다. 데스크톱만
+    // 중앙 설정의 1.5x까지 허용해 국가 경계와 라벨의 선명도를 보존한다.
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const dpr = Math.min(isMobile ? 1 : GLOBE_CONFIG.dprCap, window.devicePixelRatio);
     globe.renderer().setPixelRatio(dpr);
     composer.setPixelRatio(dpr);
 
@@ -374,6 +369,65 @@ export function GlobeIsland({
     };
   }, [globeReady, size.width]);
 
+  // 도시 표시점 — 줌과 무관하게 같은 화면 크기로 그린다 (./city-points.ts)
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!globe || !globeReady || !GLOBE_CONFIG.cities.enabled || cities.length === 0) return;
+
+    const layer = createCityPoints(cities, GLOBE_CONFIG.cities);
+    const scene = globe.scene();
+    scene.add(layer.group);
+    return () => {
+      scene.remove(layer.group);
+      layer.dispose();
+    };
+  }, [globeReady, cities]);
+
+  // 행정구역 경계 — 확대했을 때만 필요하므로 그때 한 번만 받아 온다.
+  // onZoom은 매 프레임 발화하므로 리렌더를 만들면 안 된다. 전부 ref로만 다룬다.
+  const adminRef = useRef<{ onAltitude: (alt: number) => void } | null>(null);
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!globe || !globeReady || !GLOBE_CONFIG.admin1.enabled) return;
+
+    const A = GLOBE_CONFIG.admin1;
+    const scene = globe.scene();
+    let layer: ReturnType<typeof createAdminLines> | null = null;
+    let requested = false;
+    let cancelled = false;
+
+    adminRef.current = {
+      onAltitude(alt) {
+        if (layer) {
+          layer.setAltitude(alt);
+          return;
+        }
+        if (requested || alt > A.loadAtAltitude) return;
+        requested = true;
+        fetch("/data/admin1.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((lines: number[][] | null) => {
+            if (cancelled || !lines) return;
+            layer = createAdminLines(lines, A);
+            layer.setAltitude(altitudeRef.current);
+            scene.add(layer.object);
+          })
+          .catch(() => {
+            // 실패해도 지구본은 그대로 돈다 — 다시 시도할 만한 값이 아니다
+          });
+      },
+    };
+
+    return () => {
+      cancelled = true;
+      adminRef.current = null;
+      if (layer) {
+        scene.remove(layer.object);
+        layer.dispose();
+      }
+    };
+  }, [globeReady]);
+
   // 기도 흐름 — 출발 링 → dot 이동 → 도착 펄스를 하나의 packet 수명으로 굴린다.
   // globe.gl의 렌더 루프와 별개로 상태만 갱신한다 (그리기는 globe.gl이 한다).
   useEffect(() => {
@@ -416,7 +470,9 @@ export function GlobeIsland({
     if (!controls) return;
 
     const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-    controls.autoRotate = !isDesktop;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const shouldAutoRotate = () => !isDesktop && !motionQuery.matches && !document.hidden;
+    controls.autoRotate = shouldAutoRotate();
     controls.autoRotateSpeed = GLOBE_CONFIG.rotation.autoRotateSpeed;
     controls.enablePan = false;
     controls.enableZoom = true;
@@ -428,16 +484,30 @@ export function GlobeIsland({
     controls.enableDamping = true;
 
     let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        controls.autoRotate = false;
+        return;
+      }
+      controls.autoRotate = shouldAutoRotate();
+    };
+    const onMotionChange = () => {
+      controls.autoRotate = shouldAutoRotate();
+    };
     const pause = () => {
       controls.autoRotate = false;
       if (resumeTimer) clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
-        controls.autoRotate = !window.matchMedia("(min-width: 768px)").matches;
+        controls.autoRotate = shouldAutoRotate();
       }, 60_000);
     };
     controls.addEventListener("start", pause);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    motionQuery.addEventListener("change", onMotionChange);
     return () => {
       controls.removeEventListener("start", pause);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery.removeEventListener("change", onMotionChange);
       if (resumeTimer) clearTimeout(resumeTimer);
     };
   }, [globeReady]);
@@ -457,21 +527,19 @@ export function GlobeIsland({
   );
 
   // 별 + 도시 파티클 세트 (도시는 props가 바뀔 때만 다시 만든다)
-  const particleSets = useMemo(
-    () => [...STAR_SETS, ...buildCitySets(cities)],
-    [cities]
-  );
+  // 별만 남는다 — 도시는 화면 픽셀 크기가 필요해 자체 레이어로 뺐다
+  const particleSets = STAR_SETS;
 
-  // 전체 국가 이름 라벨 (약 195개).
-  // 가장자리 페이드가 림 근처를 정리하므로 전량을 올려도 화면이 뭉개지지 않는다.
+  // 초기 궤도 시점에는 국가 라벨을 전부 올리면 서로 겹친다. 상세 콘텐츠가
+  // 게시된 국가만 라벨을 노출하고, 나머지는 폴리곤 클릭·국가 목록으로 접근한다.
   // altitude가 바뀔 때마다 배열을 새로 만들면 라벨 DOM이 통째로 재생성되므로 메모한다.
   const labels = useMemo(
     () =>
       countries
-        .filter((f) => !!f.properties.ISO_A2 && f.properties.ISO_A2 !== "-99")
+        .filter((f) => isoCode(f) !== null)
         .map((f) => {
-          const code = f.properties.ISO_A2!;
-          const name = f.properties.NAME ?? f.properties.ADMIN ?? code;
+          const code = isoCode(f)!;
+          const name = names?.get(code) ?? f.properties.NAME ?? f.properties.ADMIN ?? code;
           const center = getGeometryCenter(f.geometry);
           return {
             name,
@@ -482,8 +550,9 @@ export function GlobeIsland({
             hasContent: activeCodes.has(code),
           };
         })
+        .filter((l) => l.hasContent)
         .filter((l) => l.lat != null && l.lng != null),
-    [countries, activeCodes]
+    [countries, activeCodes, names]
   );
 
   // 첫 진입 시 방문자 국가를 화면 중앙에 놓는다.
@@ -501,10 +570,16 @@ export function GlobeIsland({
     if (!target) return; // 폴리곤이 없는 국가(소국·미승인)면 기본 시점을 유지한다
 
     initialApplied.current = true;
+    // 세로로 긴 화면에서는 지구본이 좌우로 잘리므로 폭에 맞을 때까지 물러난다
+    const { width, height } = sizeRef.current;
+    const rim = 0.9 * (width / height) * Math.tan(((fovRef.current / 2) * Math.PI) / 180);
     const view = {
       lat: target.lat,
       lng: target.lng,
-      altitude: GLOBE_CONFIG.rotation.initialAltitude,
+      altitude: Math.max(
+        GLOBE_CONFIG.rotation.initialAltitude,
+        Math.sqrt(1 + 1 / (rim * rim)) - 1
+      ),
     };
     const controls = globe.controls();
 
@@ -561,6 +636,20 @@ export function GlobeIsland({
       return;
     }
 
+    // 카메라가 멈춘 첫 화면에서는 globe.gl의 isVisible이 갱신되기 전 값(true)으로 남아
+    // 지구 반대편 이름이 앞면에 비쳤다. 앞면인지 시점에서 직접 판단한다.
+    const pov = globe.pointOfView();
+    const rad = Math.PI / 180;
+    const facing =
+      Math.sin(pov.lat * rad) * Math.sin(coords.lat * rad) +
+      Math.cos(pov.lat * rad) *
+        Math.cos(coords.lat * rad) *
+        Math.cos((pov.lng - coords.lng) * rad);
+    if (facing < 1 / (1 + pov.altitude)) {
+      el.style.opacity = "0";
+      return;
+    }
+
     // 지구본이 화면에서 차지하는 반경(px). 컨테이너 크기로 대신하면 지구본보다
     // 항상 커서 "중앙 80%"가 성립하지 않는다.
     //
@@ -614,11 +703,22 @@ export function GlobeIsland({
     return () => cancelAnimationFrame(id);
   }, [globeReady, labels]);
 
+  const polygonLabel = useCallback(
+    (d: object) => {
+      const feature = d as CountryFeature;
+      const { NAME, ADMIN } = feature.properties;
+      return `<b>${names?.get(isoCode(feature) ?? "") ?? NAME ?? ADMIN ?? ""}</b>`;
+    },
+    [names]
+  );
+
   const onGlobeReady = useCallback(() => setGlobeReady(true), []);
 
   const onZoom = useCallback((pov: { altitude: number }) => {
     // ref는 매 프레임 갱신한다 — 페이드가 정확한 줌 레벨로 반경을 계산해야 한다.
     altitudeRef.current = pov.altitude;
+    // 행정구역 경계는 줌에 따라 나타났다 사라진다 (필요해지면 그때 파일을 받는다)
+    adminRef.current?.onAltitude(pov.altitude);
     // state는 라벨 글자 크기에만 쓴다. 회전 중에도 onZoom이 매 프레임 발화하므로
     // 그대로 넣으면 부동소수 흔들림만으로 리렌더가 계속 일어난다.
     // 글자 크기가 눈에 띄게 달라질 만큼(1% 이상) 변했을 때만 갱신한다.
@@ -629,7 +729,7 @@ export function GlobeIsland({
 
   const onPolygonClick = useCallback(
     (d: object) => {
-      const code = (d as CountryFeature).properties.ISO_A2;
+      const code = isoCode(d as CountryFeature);
       if (!code) return;
       if (onCountryClick) onCountryClick(code);
       else router.push(`/${locale}/world/${code.toLowerCase()}`);
@@ -708,7 +808,7 @@ export function GlobeIsland({
 
       {/* 오버레이 헤더 */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-1 p-4 text-center">
-        <p className="mt-1 text-xs text-muted-foreground/70">{hint}</p>
+        <p className="mt-1 text-xs text-white/70">{hint}</p>
       </div>
     </section>
   );

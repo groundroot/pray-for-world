@@ -88,13 +88,17 @@ export const GLOBE_CONFIG = {
   // public/data/cities.json (scripts/build-cities.mjs 로 생성, 602개).
   // 별과 같은 파티클 레이어를 쓰되 고도를 지표면에 붙이고 색온도를 다르게 해 구분한다.
   // 크기는 인구 구간으로만 나눈다 — 파티클 크기가 세트 단위 속성이기 때문.
+  // 크기는 **화면 픽셀**이다 (월드 단위가 아니다).
+  // 월드 단위 + sizeAttenuation이면 확대할수록 화면에서 폭증해, 지구에 붙으면
+  // 도시 하나가 흰 덩어리로 화면을 덮었다. 지도 위 표시점은 줌과 무관하게
+  // 같은 크기여야 읽힌다 — 구현은 ./city-points.ts.
   cities: {
     enabled: true,
     altitude: 0.006,
     tiers: [
-      { minPop: 5_000_000, size: 0.62, color: "rgba(255,247,236,0.95)" },
-      { minPop: 2_000_000, size: 0.46, color: "rgba(250,242,234,0.8)" },
-      { minPop: 0, size: 0.32, color: "rgba(238,236,232,0.6)" },
+      { minPop: 5_000_000, sizePx: 5.0, color: "rgba(255,247,236,0.95)" },
+      { minPop: 2_000_000, sizePx: 3.6, color: "rgba(250,242,234,0.8)" },
+      { minPop: 0, sizePx: 2.6, color: "rgba(238,236,232,0.6)" },
     ],
   },
 
@@ -200,6 +204,20 @@ export const GLOBE_CONFIG = {
     // 오브젝트 상한 — 넘으면 새 packet을 만들지 않는다 (draw call은 어차피 dot 1 + 링 풀)
     ringPool: 64,
     maxDots: 2000,
+  },
+
+  // === 행정구역 경계 (시도/주) ===
+  // 확대하면 국가 안쪽이 비어 보여서 넣는다. 데이터는 public/data/admin1.json
+  // (scripts/build-admin1.mjs가 Natural Earth 10m에서 생성 · 정점 17만).
+  // 파일이 1MB라 처음부터 받지 않는다 — loadAtAltitude 아래로 내려올 때 한 번만 받는다.
+  admin1: {
+    enabled: true,
+    altitude: 0.005,          // 국가 선(0.004)보다 살짝 위 — 겹쳐서 z-fighting 나면 안 된다
+    color: "#7FB6E0",
+    opacity: 0.5,
+    loadAtAltitude: 1.5,      // 이 고도 아래로 내려오면 파일을 받는다
+    fadeStart: 1.2,           // 여기서부터 서서히 나타나고
+    fadeEnd: 0.45,            // 여기서 최대. 지구 전체가 보일 때는 완전히 숨긴다
   },
 
   // === 국가 이름 라벨 ===

@@ -20,6 +20,7 @@ export async function createClient() {
               // secure: HTTPS 배포에서 쿠키를 TLS 전송으로만 제한 (SECURITY.md §5)
               cookieStore.set(name, value, {
                 ...options,
+                httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
               })
             );
