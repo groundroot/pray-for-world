@@ -140,7 +140,7 @@ export function PrayerTimer({
           style={{ mask: shape, WebkitMask: shape }}
         >
           <div
-            className="size-full bg-accent transition-opacity duration-1000 ease-linear"
+            className="size-full bg-ice transition-opacity duration-1000 ease-linear"
             style={{ opacity: light }}
           />
         </div>

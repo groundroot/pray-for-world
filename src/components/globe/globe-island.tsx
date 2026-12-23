@@ -10,8 +10,7 @@ import type { GlobeMethods } from "react-globe.gl";
 import { GLOBE_CONFIG } from "./globe-config";
 import { createGlowPass } from "./glow-pass";
 import { createDayNightMaterial } from "./day-night-material";
-import { sunSubPoint, moonSubPoint, toDirection } from "./celestial";
-import { createMoon } from "./moon";
+import { sunSubPoint, toDirection } from "./celestial";
 import { createPrayerFlow } from "./prayer-flow";
 import { createAdminLines } from "./admin-lines";
 import { createCityPoints } from "./city-points";
@@ -221,6 +220,8 @@ const htmlElement = (d: object) => {
   return el;
 };
 
+const NO_LABELS: object[] = [];
+
 export function GlobeIsland({
   countries,
   activeCodes,
@@ -234,6 +235,7 @@ export function GlobeIsland({
   cities = [],
   disasters = [],
   wirePairs = [],
+  ambient = false,
 }: {
   countries: CountryFeature[];
   activeCodes: Set<string>;
@@ -260,6 +262,8 @@ export function GlobeIsland({
     toLng: number;
     events: number;
   }>;
+  /** 보기 전용 (홈): 이름표·안내 문구·자동 회전 없이 wire만 보여 준다 */
+  ambient?: boolean;
 }) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -329,8 +333,8 @@ export function GlobeIsland({
     // 크기가 바뀌면 패스를 다시 만든다 (해상도가 uTexel에 상수로 들어간다)
   }, [globeReady, size.width, size.height]);
 
-  // 실시간 태양·달 — 현재 시각의 태양직하점/달 지하점을 방향 벡터로 바꿔 넣는다.
-  // 낮/밤 경계선이 실제 시간대와 함께 지구를 돌고, 달은 궤도 위치와 위상을 함께 따른다.
+  // 실시간 태양 — 현재 시각의 태양직하점을 방향 벡터로 바꿔 넣는다.
+  // 낮/밤 경계선이 실제 시간대와 함께 지구를 돈다.
   useEffect(() => {
     const globe = globeRef.current;
     if (!globe || size.width === 0) return;
@@ -338,18 +342,10 @@ export function GlobeIsland({
     const camFov = (globe.camera() as { fov?: number }).fov;
     if (camFov) fovRef.current = camFov;
 
-    const moon = GLOBE_CONFIG.moon.enabled ? createMoon(GLOBE_CONFIG.moon) : null;
-    if (moon) globe.scene().add(moon.mesh);
-
     const apply = () => {
-      const now = new Date();
-      const sunDir = toDirection(sunSubPoint(now));
+      const sunDir = toDirection(sunSubPoint(new Date()));
       if (GLOBE_CONFIG.dayNight.enabled) {
         getGlobeMaterial()?.setSunDirection(sunDir);
-      }
-      if (moon) {
-        moon.setPosition(toDirection(moonSubPoint(now)));
-        moon.setSunDirection(sunDir);
       }
     };
     apply();
@@ -362,10 +358,6 @@ export function GlobeIsland({
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
-      if (moon) {
-        globe.scene().remove(moon.mesh);
-        moon.dispose();
-      }
     };
   }, [globeReady, size.width]);
 
@@ -471,7 +463,7 @@ export function GlobeIsland({
 
     const isDesktop = window.matchMedia("(min-width: 768px)").matches;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const shouldAutoRotate = () => !isDesktop && !motionQuery.matches && !document.hidden;
+    const shouldAutoRotate = () => !ambient && !isDesktop && !motionQuery.matches && !document.hidden;
     controls.autoRotate = shouldAutoRotate();
     controls.autoRotateSpeed = GLOBE_CONFIG.rotation.autoRotateSpeed;
     controls.enablePan = false;
@@ -510,7 +502,7 @@ export function GlobeIsland({
       motionQuery.removeEventListener("change", onMotionChange);
       if (resumeTimer) clearTimeout(resumeTimer);
     };
-  }, [globeReady]);
+  }, [globeReady, ambient]);
 
   // 기도 wire — 쌍마다 호(arc) 2개를 겹쳐 놓는다.
   //  · line: 대시 없이 상시 점등 (연결이 계속 보이는 선)
@@ -566,8 +558,12 @@ export function GlobeIsland({
     const globe = globeRef.current;
     if (!globe || !globeReady || initialApplied.current || !initialCode) return;
 
-    const target = labels.find((l) => l.code === initialCode.toUpperCase());
-    if (!target) return; // 폴리곤이 없는 국가(소국·미승인)면 기본 시점을 유지한다
+    // 기도 wire의 출발지가 있으면 그곳을 쓴다. 기도 콘텐츠가 없는 나라에서 접속해도 wire가 앞면에 온다.
+    const origin = wirePairs.find((p) => p.from === initialCode.toUpperCase());
+    const target = origin
+      ? { lat: origin.fromLat, lng: origin.fromLng }
+      : labels.find((l) => l.code === initialCode.toUpperCase());
+    if (!target) return; // 좌표를 모르는 국가면 기본 시점을 유지한다
 
     initialApplied.current = true;
     // 세로로 긴 화면에서는 지구본이 좌우로 잘리므로 폭에 맞을 때까지 물러난다
@@ -604,7 +600,7 @@ export function GlobeIsland({
     apply();
 
     return stop;
-  }, [globeReady, initialCode, labels]);
+  }, [globeReady, initialCode, labels, wirePairs]);
 
   // 국가 포커스 — focusCode가 바뀌면 그 국가 중심으로 카메라를 이동시킨다.
   // 좌표는 라벨용으로 이미 계산해 둔 폴리곤 중심을 재사용한다.
@@ -793,7 +789,7 @@ export function GlobeIsland({
           particlesColor={particlesColor}
           particleLabel={particleLabel}
           // 국가 이름 라벨 — HTML 요소 레이어 (React 19 호환)
-          htmlElementsData={labels}
+          htmlElementsData={ambient ? NO_LABELS : labels}
           htmlLat={htmlLat}
           htmlLng={htmlLng}
           htmlAltitude={htmlAltitude}
@@ -807,9 +803,11 @@ export function GlobeIsland({
       )}
 
       {/* 오버레이 헤더 */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-1 p-4 text-center">
-        <p className="mt-1 text-xs text-white/70">{hint}</p>
-      </div>
+      {!ambient && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center gap-1 p-4 text-center">
+          <p className="mt-1 text-xs text-white/70">{hint}</p>
+        </div>
+      )}
     </section>
   );
 }

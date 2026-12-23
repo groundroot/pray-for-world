@@ -1,9 +1,9 @@
-// celestial — 실시간 태양·달 위치 계산
+// celestial — 실시간 태양 위치 계산
 //
 // 지구본의 낮/밤 경계선(terminator)은 태양직하점(subsolar point)에서 나온다.
-// 그 지점의 위경도만 알면 밤낮 구분, 도시 불빛 노출, 달 배치가 전부 따라온다.
+// 그 지점의 위경도만 알면 밤낮 구분과 도시 불빛 노출이 따라온다.
 //
-// 정밀도: 저정밀 천문 공식(Meeus 약식). 태양은 수 분 이내, 달은 약 0.3도 오차.
+// 정밀도: 저정밀 천문 공식(Meeus 약식). 태양은 수 분 이내 오차.
 // 지구본 조명에는 과할 정도로 충분하고, 외부 의존성이 없다.
 
 const RAD = Math.PI / 180;
@@ -55,42 +55,6 @@ export function sunSubPoint(date: Date): SubPoint {
   return {
     lat: declination * DEG,
     lng: normalizeLng(rightAscension * DEG - greenwichSiderealDeg(date)),
-  };
-}
-
-/**
- * 달의 지하점(sublunar point)과 위상.
- * phase 0 = 삭(신월), 0.5 = 망(보름달), 1 = 다시 삭.
- */
-export function moonSubPoint(date: Date): SubPoint & { phase: number } {
-  const d = daysSinceJ2000(date);
-
-  const meanLongitude = (218.316 + 13.176396 * d) % 360;
-  const meanAnomaly = ((134.963 + 13.064993 * d) % 360) * RAD;
-  const meanDistance = ((93.272 + 13.229350 * d) % 360) * RAD;
-
-  const eclipticLon = (meanLongitude + 6.289 * Math.sin(meanAnomaly)) * RAD;
-  const eclipticLat = (5.128 * Math.sin(meanDistance)) * RAD;
-  const obliquity = 23.439 * RAD;
-
-  const declination = Math.asin(
-    Math.sin(eclipticLat) * Math.cos(obliquity) +
-      Math.cos(eclipticLat) * Math.sin(obliquity) * Math.sin(eclipticLon)
-  );
-  const rightAscension = Math.atan2(
-    Math.sin(eclipticLon) * Math.cos(obliquity) -
-      Math.tan(eclipticLat) * Math.sin(obliquity),
-    Math.cos(eclipticLon)
-  );
-
-  // 위상 = 태양과 달의 황경 차이
-  const sunMeanLongitude = (280.460 + 0.9856474 * d) % 360;
-  const phase = normalize360(meanLongitude - sunMeanLongitude) / 360;
-
-  return {
-    lat: declination * DEG,
-    lng: normalizeLng(rightAscension * DEG - greenwichSiderealDeg(date)),
-    phase,
   };
 }
 

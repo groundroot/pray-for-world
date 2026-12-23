@@ -21,7 +21,7 @@ export default async function HomePage({
     <HeroPage
       locale={locale as Locale}
       dict={dict}
-      countries={countries.map(({ code, region }) => ({ code, region }))}
+      countries={countries}
     />
   );
 }

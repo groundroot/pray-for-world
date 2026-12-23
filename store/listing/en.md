@@ -31,7 +31,7 @@ Pray
 • A dawn that slowly brightens as you pray
 
 Remember
-• A world map where the nations you have prayed for glow gold
+• A world map with lines of light from your country to the nations you have prayed for
 • A record of the days, countries and time you prayed
 • Only you can see your prayer history
 

@@ -29,19 +29,6 @@ export const GLOBE_CONFIG = {
     updateIntervalMs: 60_000, // 태양은 1분에 0.25도 움직인다. 그보다 자주 갱신할 이유가 없다
   },
 
-  // === 달 ===
-  // 위치는 실시간 지하점, 위상은 태양 방향에서 자동으로 나온다.
-  // 거리·크기는 화면 구성용 압축값 (실제 비율이면 카메라 밖으로 나간다 — moon.ts 참고).
-  moon: {
-    enabled: true,
-    textureUrl: "/textures/moon_1024.jpg",
-    // 카메라가 지구본에 바짝 붙어 있어(기본 거리 약 350) 430 단위에 두면 시야 밖으로 나간다.
-    // 방향은 실제 지하점 그대로 두고 거리만 더 압축한다.
-    distance: 175,
-    radius: 9,
-    strength: 1.1,
-  },
-
   // === Glow (후처리) ===
   // UnrealBloomPass 대신 단일 패스 글로우(./glow-pass)를 쓴다. 이유는 그 파일 상단 참고 —
   // 병목이 fill이 아니라 패스 수였다.
