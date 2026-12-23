@@ -16,7 +16,7 @@ const display = Gowun_Batang({
 const body = Noto_Sans_KR({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: {
     default: "Pray for World",
     template: "%s | Pray for World",
