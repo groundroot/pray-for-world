@@ -281,5 +281,7 @@ on conflict (topic_id, locale) do nothing;
   }
 }
 
-fs.writeFileSync("supabase/migrations/0015_all_195_countries_comprehensive_details_and_topics.sql", sql);
+// 지역별 틀에 나라 이름만 넣은 글이라 사실과 다른 서술이 섞여 있고, category 'youth'는
+// 스키마가 허용하지 않아 적용도 되지 않는다. 그래서 migrations가 아닌 drafts에 쓴다.
+fs.writeFileSync("supabase/drafts/0015_all_195_countries_comprehensive_details_and_topics.sql", sql);
 console.log("Successfully generated migration 0015 with", unseeded.length, "countries!");

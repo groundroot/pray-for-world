@@ -68,7 +68,33 @@ for (const file of walk(srcDir)) {
   }
 }
 
-if (!fs.existsSync(path.join(root, "public", "sw.js"))) warnings.push("public/sw.js is not present in a clean checkout until the PWA asset is generated");
+const serviceWorkerPath = path.join(root, "public", "sw.js");
+if (!fs.existsSync(serviceWorkerPath)) {
+  warnings.push("public/sw.js is not present in a clean checkout until the PWA asset is generated");
+} else {
+  const serviceWorker = fs.readFileSync(serviceWorkerPath, "utf8");
+  if (!serviceWorker.includes("CACHEABLE_NAVIGATION_PATH")) {
+    failures.push("service worker navigation cache must use an explicit route allowlist");
+  }
+  if (!serviceWorker.includes("CACHEABLE_ASSET_DESTINATIONS")) {
+    failures.push("service worker asset cache must exclude data and RSC responses");
+  }
+  if (/request\.url\.includes\(["']\/dashboard/.test(serviceWorker)) {
+    failures.push("service worker must not rely on a dashboard-only cache denylist");
+  }
+}
+
+const nextConfig = read("next.config.ts");
+for (const requiredHeader of [
+  "X-Content-Type-Options",
+  "X-Frame-Options",
+  "Referrer-Policy",
+  "no-cache, no-store, must-revalidate",
+]) {
+  if (!nextConfig.includes(requiredHeader)) {
+    failures.push(`next.config.ts: required security header missing: ${requiredHeader}`);
+  }
+}
 if (!fs.existsSync(path.join(root, ".github", "workflows", "quality.yml"))) failures.push("CI workflow missing");
 
 console.log(`Phase 5 audit: ${migrationFiles.length} migrations, ${seededCountries.size} country seeds`);
