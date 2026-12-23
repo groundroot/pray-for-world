@@ -1,4 +1,4 @@
-// prayer-dashboard — 내 기도 화면. 내가 기도한 나라가 세계 지도 위에 켜진다.
+// prayer-dashboard — 내 기도 화면. 내 나라에서 기도한 나라로 wire가 이어진다.
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Flag } from "@/components/flag";
@@ -24,6 +24,7 @@ export function PrayerDashboard({
   stats,
   recent,
   prayedCodes,
+  homeCode,
   timezone,
 }: {
   locale: string;
@@ -31,6 +32,8 @@ export function PrayerDashboard({
   stats: DashboardStats;
   recent: RecentSession[];
   prayedCodes: ReadonlySet<string>;
+  /** 접속한 국가 (ISO2) — 기도 wire의 출발지 */
+  homeCode: string;
   timezone: string;
 }) {
   const date = new Intl.DateTimeFormat(locale, {
@@ -52,7 +55,7 @@ export function PrayerDashboard({
       <WorldMap
         label={dict.dashboard.prayedMap}
         lit={prayedCodes}
-        litClassName="fill-accent/70 stroke-accent"
+        wireFrom={homeCode}
         className="-mx-[12%] mt-6 md:mx-0"
       />
 

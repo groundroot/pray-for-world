@@ -23,7 +23,7 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
           ],
           body: [
             "로그인하지 않아도 나라 정보와 기도제목을 볼 수 있습니다.",
-            "정확한 위치, 연락처, 사진, 마이크, 광고 식별자는 수집하지 않습니다. 지구본의 첫 화면을 맞추기 위해 접속 국가를 확인하지만 저장하지 않습니다.",
+            "정확한 위치, 연락처, 사진, 마이크, 광고 식별자는 수집하지 않습니다. 지구본의 첫 화면과 기도 연결선의 출발지를 맞추기 위해 접속 국가를 확인하지만 저장하지 않습니다.",
           ],
         },
         {
@@ -161,7 +161,7 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
           ],
           body: [
             "You can read country information and prayer topics without signing in.",
-            "We do not collect precise location, contacts, photos, microphone audio or advertising identifiers. We check the country you connect from to set the first view of the globe, and we do not store it.",
+            "We do not collect precise location, contacts, photos, microphone audio or advertising identifiers. We check the country you connect from to set the first view of the globe and where the prayer lines start, and we do not store it.",
           ],
         },
         {

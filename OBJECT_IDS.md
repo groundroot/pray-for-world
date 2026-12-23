@@ -51,7 +51,7 @@
 | GL-01 | 지표면 낮/밤 텍스처 | `globe-config.ts › dayNight` | dayStrength 0.9 · nightStrength 1.5 · twilight 0.17 · 4096px. 셰이더는 `day-night-material.ts` |
 | GL-02 | 대기 글로우 (림) | `globe-config.ts › sphere` | `#4FA8FF` · altitude 0.12 |
 | GL-03 | 화면 글로우 (후처리) | `globe-config.ts › glow` | strength 0.85 · radius 26 · threshold 0.55 · taps 24. 구현은 `glow-pass.ts` |
-| GL-04 | 달 | `globe-config.ts › moon` | distance 175 · radius 9 · strength 1.1. 구현은 `moon.ts` |
+| GL-04 | (비움) | — | 달은 제거했다 (2026-12-24). 번호는 다시 쓰지 않는다 |
 | GL-05 | 별 · 부유 입자 | `globe-config.ts › particles` | count 1400 · size 0.3 · altitude 1.1~3.2 |
 | GL-06 | 국가 면 | `globe-config.ts › polygons.color / sideColor / altitude` | 면은 투명 — 클릭 판정 전용 |
 | GL-07 | 국가 테두리 선 | `globe-config.ts › polygons.strokeColor` | rgba(130,175,215,0.42) |

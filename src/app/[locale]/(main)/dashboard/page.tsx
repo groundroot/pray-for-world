@@ -9,6 +9,8 @@ import {
   getPrayedCountryCodes,
   getRecentSessions,
 } from "@/lib/data-access/dashboard/repository";
+import { homeCountry } from "@/lib/geo/home-country";
+import { getRequestCountry } from "@/lib/geo/request-country";
 import type { Locale } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "My Prayer" };
@@ -31,10 +33,11 @@ export default async function DashboardPage({
     .single();
   const timezone = profile?.timezone ?? "UTC";
 
-  const [stats, recent, prayedCodes] = await Promise.all([
+  const [stats, recent, prayedCodes, requestCountry] = await Promise.all([
     getDashboardStats(supabase, user.id, timezone),
     getRecentSessions(supabase, user.id, locale as Locale),
     getPrayedCountryCodes(supabase, user.id),
+    getRequestCountry(),
   ]);
 
   return (
@@ -44,6 +47,7 @@ export default async function DashboardPage({
       stats={stats}
       recent={recent}
       prayedCodes={prayedCodes}
+      homeCode={requestCountry ?? homeCountry(locale)}
       timezone={timezone}
     />
   );

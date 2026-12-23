@@ -4,6 +4,7 @@
 // 지도는 보조 수단이다. 같은 나라를 목록에서 링크로 고를 수 있으므로
 // 윤곽 196개를 탭 순서에 넣지 않고 보조 기술에는 그림 하나로 알린다.
 import Image from "next/image";
+import { flatWires } from "@/lib/geo/prayer-wires";
 import worldMap from "@/lib/geo/world-map.json";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,7 @@ const { width, height, shapes } = worldMap;
 export function WorldMap({
   label,
   lit,
-  litClassName = "fill-ice/20 stroke-ice/70",
+  wireFrom,
   focus,
   onHover,
   onSelect,
@@ -21,7 +22,8 @@ export function WorldMap({
   label: string;
   /** 밝게 표시할 국가 (ISO2) */
   lit: ReadonlySet<string>;
-  litClassName?: string;
+  /** 이 국가에서 밝힌 국가들로 기도 wire를 잇는다 (ISO2) */
+  wireFrom?: string;
   /** 지금 가리키는 국가 */
   focus?: string | null;
   onHover?: (code: string | null) => void;
@@ -48,7 +50,7 @@ export function WorldMap({
               isFocus
                 ? "fill-ice/55 stroke-white"
                 : isLit
-                  ? litClassName
+                  ? "fill-ice/20 stroke-ice/70"
                   : "fill-transparent stroke-ice/20"
             ),
             strokeWidth: isFocus ? 1.2 : 0.6,
@@ -61,6 +63,15 @@ export function WorldMap({
             <circle key={shape.code} cx={shape.x} cy={shape.y} r={isFocus ? 4 : 2.2} {...props} />
           );
         })}
+        {wireFrom &&
+          flatWires(wireFrom, lit).map((wire) => (
+            <g key={wire.code}>
+              <path d={wire.d} className="fill-none stroke-[#5FB4EE]/75" strokeWidth={1.1} />
+              <circle r={2.4} className="fill-[#DCEEFF] motion-reduce:hidden">
+                <animateMotion path={wire.d} dur={`${(2 + wire.distance / 120).toFixed(1)}s`} repeatCount="indefinite" />
+              </circle>
+            </g>
+          ))}
       </svg>
     </div>
   );

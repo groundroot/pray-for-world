@@ -138,10 +138,14 @@ world.translate([WW / 2, -top]);
 const worldPath = geoPath(world).digits(1);
 const shapes = countries.map(({ code, id }) => {
   const f = m110.get(id);
-  if (f) return { code, d: worldPath(f) };
-  // 1:1.1억 자료에 없는 작은 나라는 점으로 찍는다
-  const [x, y] = world(geoCentroid(m50.get(id) ?? m10.get(id)));
-  return { code, x: +x.toFixed(1), y: +y.toFixed(1) };
+  // 기도 wire가 닿는 자리. 해외 영토에 끌려가지 않게 가장 큰 조각의 중심을 쓴다
+  const main = polysOf(f ?? m50.get(id) ?? m10.get(id))
+    .map((coordinates) => ({ type: "Polygon", coordinates }))
+    .reduce((a, b) => (geoArea(b) > geoArea(a) ? b : a));
+  const [lng, lat] = geoCentroid(main);
+  const [x, y] = world([lng, lat]);
+  // 1:1.1억 자료에 없는 작은 나라는 윤곽(d)이 없어 점으로 찍는다
+  return { code, x: +x.toFixed(1), y: +y.toFixed(1), lng: +lng.toFixed(2), lat: +lat.toFixed(2), ...(f && { d: worldPath(f) }) };
 });
 fs.writeFileSync(out("src/lib/geo/world-map.json"), JSON.stringify({ width: WW, height: WH, shapes }));
 

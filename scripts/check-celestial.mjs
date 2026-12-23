@@ -1,4 +1,4 @@
-import { sunSubPoint, moonSubPoint } from "../src/components/globe/celestial.ts";
+import { sunSubPoint } from "../src/components/globe/celestial.ts";
 
 const cases = [
   { label: "2026 하지 (6/21 12:00Z)", d: "2026-06-21T12:00:00Z", expLat: 23.4, tolLat: 0.4 },
@@ -31,9 +31,5 @@ const t6 = sunSubPoint(new Date("2026-08-17T06:00:00Z")).lng;
 let delta = t0 - t6; if (delta < 0) delta += 360;
 console.log(`${Math.abs(delta - 90) < 2 ? "PASS" : "FAIL"}  6시간당 경도 이동 ${delta.toFixed(2)}도 (기대 90±2)`);
 if (Math.abs(delta - 90) >= 2) fail++;
-
-// 달 위상: 2026-08-17 근처 삭/망 확인용 출력
-const m = moonSubPoint(new Date("2026-08-17T12:00:00Z"));
-console.log(`INFO  달 lat=${m.lat.toFixed(2)} lng=${m.lng.toFixed(2)} phase=${m.phase.toFixed(3)}`);
 
 process.exit(fail ? 1 : 0);

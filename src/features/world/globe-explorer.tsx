@@ -4,6 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { CountrySummary } from "@/lib/data-access/countries/repository";
 import type { CountryFeature } from "@/components/globe/globe-island";
+import { homeCountry } from "@/lib/geo/home-country";
+import { wiresFrom } from "@/lib/geo/prayer-wires";
+import { useVisitorCountry } from "./use-visitor-country";
 
 type FeatureCollection = {
   type: "FeatureCollection";
@@ -20,13 +23,18 @@ export function GlobeExplorer({
   locale,
   countries,
   dict,
+  ambient,
 }: {
   locale: string;
   countries: CountrySummary[];
   dict: { fallback: string; loading: string; selectHint: string; retry: string };
+  ambient?: boolean;
 }) {
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const visitor = useVisitorCountry(homeCountry(locale));
+  // 내가 있는 나라에서 세계 각 나라로 이어지는 기도 wire
+  const wirePairs = useMemo(() => (visitor ? wiresFrom(visitor) : []), [visitor]);
 
   useEffect(() => {
     if (geojson || loadError) return;
@@ -87,7 +95,9 @@ export function GlobeExplorer({
       names={names}
       locale={locale}
       hint={dict.selectHint}
-      initialCode={locale === "ko" ? "KR" : "US"}
+      initialCode={visitor}
+      wirePairs={wirePairs}
+      ambient={ambient}
       className="relative size-full"
     />
   ) : (
